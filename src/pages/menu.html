@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Menu Management</title>
+</head>
+<body>
+
+<style>
+/* Menu Page Styles */
+.menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-xl);
+  gap: var(--spacing-lg);
+}
+
+.menu-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.menu-stat-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  text-align: center;
+  transition: all var(--transition-fast);
+}
+
+.menu-stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.stat-icon-circle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--spacing-md);
+}
+
+.stat-icon-circle.green {
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+}
+
+.stat-icon-circle.blue {
+  background: var(--info-light);
+  color: var(--info);
+}
+
+.stat-icon-circle.orange {
+  background: var(--warning-light);
+  color: #FF6B00;
+}
+
+.stat-icon-circle.purple {
+  background: #E9D5FF;
+  color: #7C3AED;
+}
+
+.stat-icon-circle svg {
+  width: 24px;
+  height: 24px;
+}
+
+.stat-number {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.stat-text {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.menu-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+  border-bottom: 2px solid var(--border-light);
+}
+
+.tab-btn {
+  padding: 12px 24px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-bottom: -2px;
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.tab-btn.active {
+  color: var(--accent-green);
+  border-bottom-color: var(--accent-green);
+}
+
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.menu-item-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.menu-item-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+.menu-item-image {
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64px;
+  position: relative;
+}
+
+.menu-item-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.badge-veg {
+  background: #D4EDDA;
+  color: #155724;
+  border: 2px solid #28A745;
+}
+
+.badge-non-veg {
+  background: #F8D7DA;
+  color: #721C24;
+  border: 2px solid #DC3545;
+}
+
+.badge-vegan {
+  background: #FFF3CD;
+  color: #856404;
+  border: 2px solid #FFC107;
+}
+
+.badge-egg {
+  background: #D1ECF1;
+  color: #0C5460;
+  border: 2px solid #17A2B8;
+}
+
+.availability-toggle {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 40px;
+  height: 24px;
+  background: var(--danger);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.availability-toggle.available {
+  background: var(--success);
+}
+
+.availability-toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  transition: transform var(--transition-fast);
+}
+
+.availability-toggle.available::after {
+  transform: translateX(16px);
+}
+
+.menu-item-content {
+  padding: var(--spacing-lg);
+}
+
+.menu-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-sm);
+}
+
+.menu-item-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+}
+
+.menu-item-category {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: var(--spacing-sm);
+}
+
+.menu-item-description {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-md);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.menu-item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--border-light);
+}
+
+.menu-item-price {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-green);
+}
+
+.menu-item-cost {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.menu-item-actions {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.action-icon-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.action-icon-btn:hover {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  color: white;
+}
+
+.action-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.allergen-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--spacing-sm);
+}
+
+.allergen-tag {
+  padding: 4px 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+}
+
+.empty-state svg {
+  width: 80px;
+  height: 80px;
+  color: var(--text-muted);
+  margin-bottom: var(--spacing-lg);
+}
+
+.empty-state h3 {
+  margin-bottom: var(--spacing-sm);
+}
+
+.recipe-cost-table {
+  margin-top: var(--spacing-md);
+}
+
+.recipe-cost-table table {
+  font-size: var(--font-size-sm);
+}
+
+.ingredient-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 40px;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  align-items: center;
+}
+
+.remove-ingredient-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--danger);
+  background: var(--danger-light);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.total-cost-row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--spacing-md);
+  background: var(--accent-green-light);
+  border-radius: var(--radius-md);
+  margin-top: var(--spacing-md);
+  font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+  .menu-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .menu-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .menu-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .menu-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="menu-header">
+    <div>
+      <h1 class="page-title">Menu Management</h1>
+      <p class="text-muted">Manage your restaurant menu items, recipes, and pricing</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="Menu.exportMenu()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export Menu
+      </button>
+      <button class="btn btn-primary" onclick="Menu.openAddMenuItemModal()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        Add Menu Item
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="menu-stats">
+    <div class="menu-stat-card">
+      <div class="stat-icon-circle green">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+      </div>
+      <div class="stat-number" id="total-items">0</div>
+      <div class="stat-text">Total Items</div>
+    </div>
+
+    <div class="menu-stat-card">
+      <div class="stat-icon-circle blue">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-number" id="available-items">0</div>
+      <div class="stat-text">Available</div>
+    </div>
+
+    <div class="menu-stat-card">
+      <div class="stat-icon-circle orange">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-number" id="avg-price">₹0</div>
+      <div class="stat-text">Avg. Price</div>
+    </div>
+
+    <div class="menu-stat-card">
+      <div class="stat-icon-circle purple">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
+        </svg>
+      </div>
+      <div class="stat-number" id="categories-count">0</div>
+      <div class="stat-text">Categories</div>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="menu-tabs">
+    <button class="tab-btn active" data-category="all" onclick="Menu.filterByCategory('all')">
+      All Items
+    </button>
+    <button class="tab-btn" data-category="starters" onclick="Menu.filterByCategory('starters')">
+      Starters
+    </button>
+    <button class="tab-btn" data-category="main-course" onclick="Menu.filterByCategory('main-course')">
+      Main Course
+    </button>
+    <button class="tab-btn" data-category="desserts" onclick="Menu.filterByCategory('desserts')">
+      Desserts
+    </button>
+    <button class="tab-btn" data-category="beverages" onclick="Menu.filterByCategory('beverages')">
+      Beverages
+    </button>
+    <button class="tab-btn" data-category="chinese" onclick="Menu.filterByCategory('chinese')">
+      Chinese
+    </button>
+    <button class="tab-btn" data-category="indian" onclick="Menu.filterByCategory('indian')">
+      Indian
+    </button>
+    <button class="tab-btn" data-category="continental" onclick="Menu.filterByCategory('continental')">
+      Continental
+    </button>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-filter-bar" style="margin-bottom: var(--spacing-lg);">
+    <div class="search-row">
+      <div class="search-input-wrapper">
+        <div class="search-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+        <input type="text" 
+               class="search-input" 
+               id="menu-search" 
+               placeholder="Search menu items by name...">
+      </div>
+      
+      <select class="filter-select" id="type-filter" onchange="Menu.applyFilters()">
+        <option value="">All Types</option>
+        <option value="veg">Vegetarian</option>
+        <option value="non-veg">Non-Vegetarian</option>
+        <option value="vegan">Vegan</option>
+        <option value="egg">Egg</option>
+      </select>
+      
+      <select class="filter-select" id="availability-filter" onchange="Menu.applyFilters()">
+        <option value="">All Status</option>
+        <option value="1">Available Only</option>
+        <option value="0">Unavailable</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Menu Items Grid -->
+  <div id="menu-grid" class="menu-grid">
+    <!-- Menu items will be loaded here -->
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// MENU PAGE LOGIC
+// ============================================
+
+const Menu = {
+  allItems: [],
+  filteredItems: [],
+  currentCategory: 'all',
+  
+  async init() {
+    console.log('🍽️ Initializing Menu page...');
+    
+    // Load menu items
+    await this.loadMenuItems();
+    
+    // Setup event listeners
+    this.setupEventListeners();
+    
+    console.log('✅ Menu page loaded');
+  },
+
+  // Load all menu items
+  async loadMenuItems() {
+    try {
+     this.allItems = await window.api.query(
+
+        `SELECT * FROM menu_items ORDER BY category, name`
+      );
+      
+      this.filteredItems = [...this.allItems];
+      this.updateStats();
+      this.renderMenuGrid();
+      
+    } catch (error) {
+      console.error('Error loading menu items:', error);
+      Utils.showNotification('Error loading menu items', 'error');
+    }
+  },
+
+  // Update statistics
+  updateStats() {
+    const total = this.allItems.length;
+    const available = this.allItems.filter(item => item.is_available === 1).length;
+    const avgPrice = total > 0 
+      ? (this.allItems.reduce((sum, item) => sum + (item.price || 0), 0) / total).toFixed(0)
+      : 0;
+    const categories = [...new Set(this.allItems.map(item => item.category))].length;
+    
+    document.getElementById('total-items').textContent = total;
+    document.getElementById('available-items').textContent = available;
+    document.getElementById('avg-price').textContent = Utils.formatCurrency(avgPrice);
+    document.getElementById('categories-count').textContent = categories;
+  },
+
+  // Render menu grid
+  renderMenuGrid() {
+    const grid = document.getElementById('menu-grid');
+    
+    if (this.filteredItems.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          <h3>No Menu Items Found</h3>
+          <p class="text-muted">Start building your restaurant menu</p>
+          <button class="btn btn-primary" onclick="Menu.openAddMenuItemModal()" style="margin-top: 16px;">
+            Add First Item
+          </button>
+        </div>
+      `;
+      return;
+    }
+    
+    let html = '';
+    
+    this.filteredItems.forEach(item => {
+      const typeBadgeClass = `badge-${item.type}`;
+      const availableClass = item.is_available ? 'available' : '';
+      const emoji = this.getCategoryEmoji(item.category);
+      const allergens = item.allergens ? item.allergens.split(',').map(a => a.trim()) : [];
+      
+      html += `
+        <div class="menu-item-card">
+          <div class="menu-item-image">
+            ${emoji}
+            <div class="availability-toggle ${availableClass}" 
+                 onclick="Menu.toggleAvailability(${item.id}, ${item.is_available})"
+                 title="${item.is_available ? 'Available' : 'Unavailable'}">
+            </div>
+            <div class="menu-item-badge ${typeBadgeClass}">
+              ${item.type}
+            </div>
+          </div>
+          
+          <div class="menu-item-content">
+            <div class="menu-item-category">${item.category}</div>
+            
+            <div class="menu-item-header">
+              <h3 class="menu-item-title">${item.name}</h3>
+            </div>
+            
+            ${item.description ? `
+              <p class="menu-item-description">${item.description}</p>
+            ` : ''}
+            
+            ${allergens.length > 0 ? `
+              <div class="allergen-tags">
+                ${allergens.map(a => `<span class="allergen-tag">🚫 ${a}</span>`).join('')}
+              </div>
+            ` : ''}
+            
+            <div class="menu-item-footer">
+              <div>
+                <div class="menu-item-price">${Utils.formatCurrency(item.price)}</div>
+                ${item.recipe_cost > 0 ? `
+                  <div class="menu-item-cost">Cost: ${Utils.formatCurrency(item.recipe_cost)}</div>
+                ` : ''}
+              </div>
+              
+              <div class="menu-item-actions">
+                <button class="action-icon-btn" onclick="Menu.viewRecipe(${item.id})" title="View Recipe">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                </button>
+                <button class="action-icon-btn" onclick="Menu.editMenuItem(${item.id})" title="Edit">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </button>
+                <button class="action-icon-btn" onclick="Menu.deleteMenuItem(${item.id}, '${item.name}')" title="Delete">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    
+    grid.innerHTML = html;
+  },
+
+  // Get category emoji
+  getCategoryEmoji(category) {
+    const emojis = {
+      'starters': '🥗',
+      'main-course': '🍛',
+      'desserts': '🍰',
+      'beverages': '🥤',
+      'chinese': '🥢',
+      'indian': '🍛',
+      'continental': '🍝'
+    };
+    return emojis[category] || '🍴';
+  },
+
+  // Setup event listeners
+  setupEventListeners() {
+    const searchInput = document.getElementById('menu-search');
+    let searchTimeout;
+    
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        this.applyFilters();
+      }, 300);
+    });
+  },
+
+  // Filter by category
+  filterByCategory(category) {
+    this.currentCategory = category;
+    
+    // Update active tab
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.getAttribute('data-category') === category) {
+        btn.classList.add('active');
+      }
+    });
+    
+    this.applyFilters();
+  },
+
+  // Apply all filters
+  applyFilters() {
+    const searchTerm = document.getElementById('menu-search').value.toLowerCase();
+    const typeFilter = document.getElementById('type-filter').value;
+    const availFilter = document.getElementById('availability-filter').value;
+    
+    this.filteredItems = this.allItems.filter(item => {
+      // Category filter
+      const matchesCategory = this.currentCategory === 'all' || item.category === this.currentCategory;
+      
+      // Search filter
+      const matchesSearch = !searchTerm || item.name.toLowerCase().includes(searchTerm);
+      
+      // Type filter
+      const matchesType = !typeFilter || item.type === typeFilter;
+      
+      // Availability filter
+      const matchesAvail = !availFilter || item.is_available == availFilter;
+      
+      return matchesCategory && matchesSearch && matchesType && matchesAvail;
+    });
+    
+    this.renderMenuGrid();
+  },
+
+  // Toggle availability
+  async toggleAvailability(itemId, currentStatus) {
+    try {
+      const newStatus = currentStatus ? 0 : 1;
+      
+     await window.api.run(
+
+        'UPDATE menu_items SET is_available = ? WHERE id = ?',
+        [newStatus, itemId]
+      );
+      
+      Utils.showNotification(
+        `Item ${newStatus ? 'enabled' : 'disabled'} successfully`,
+        'success'
+      );
+      
+      await this.loadMenuItems();
+      
+    } catch (error) {
+      console.error('Error toggling availability:', error);
+      Utils.showNotification('Error updating item', 'error');
+    }
+  },
+
+  // Open add menu item modal
+  openAddMenuItemModal() {
+    const modalHTML = `
+      <div class="modal-overlay" id="menu-item-modal">
+        <div class="modal" style="max-width: 700px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Add New Menu Item</h3>
+            <button class="modal-close" onclick="Menu.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="menu-item-form" onsubmit="Menu.saveMenuItem(event)">
+              <div class="modal-body-grid">
+                <div class="form-group">
+                  <label class="form-label">Item Name *</label>
+                  <input type="text" id="item-name" required placeholder="E.g., Paneer Butter Masala">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Category *</label>
+                  <select id="item-category" required>
+                    <option value="">Select Category</option>
+                    <option value="starters">Starters</option>
+                    <option value="main-course">Main Course</option>
+                    <option value="desserts">Desserts</option>
+                    <option value="beverages">Beverages</option>
+                    <option value="chinese">Chinese</option>
+                    <option value="indian">Indian</option>
+                    <option value="continental">Continental</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Type *</label>
+                  <select id="item-type" required>
+                    <option value="">Select Type</option>
+                    <option value="veg">Vegetarian</option>
+                    <option value="non-veg">Non-Vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                    <option value="egg">Egg</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Price (₹) *</label>
+                  <input type="number" id="item-price" required min="0" step="0.01" placeholder="0.00">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Recipe Cost (₹)</label>
+                  <input type="number" id="item-cost" min="0" step="0.01" value="0" placeholder="0.00">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Available</label>
+                  <select id="item-available">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                  </select>
+                </div>
+                
+                <div class="form-group full-width">
+                  <label class="form-label">Description</label>
+                  <textarea id="item-description" rows="2" placeholder="Brief description of the dish"></textarea>
+                </div>
+                
+                <div class="form-group full-width">
+                  <label class="form-label">Allergens (comma-separated)</label>
+                  <input type="text" id="item-allergens" placeholder="E.g., Peanuts, Dairy, Gluten">
+                </div>
+                
+                <div class="form-group full-width">
+                  <label class="form-label">Nutrition Info</label>
+                  <textarea id="item-nutrition" rows="2" placeholder="Calories: 450, Protein: 15g, etc."></textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Menu.closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="document.getElementById('menu-item-form').requestSubmit()">
+              Save Item
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Save menu item
+  async saveMenuItem(event) {
+    event.preventDefault();
+    
+    const itemData = {
+      name: document.getElementById('item-name').value.trim(),
+      category: document.getElementById('item-category').value,
+      type: document.getElementById('item-type').value,
+      price: parseFloat(document.getElementById('item-price').value),
+      recipe_cost: parseFloat(document.getElementById('item-cost').value) || 0,
+      is_available: parseInt(document.getElementById('item-available').value),
+      description: document.getElementById('item-description').value.trim() || null,
+      allergens: document.getElementById('item-allergens').value.trim() || null,
+      nutrition_info: document.getElementById('item-nutrition').value.trim() || null
+    };
+    
+    try {
+     await window.api.run(
+
+        `INSERT INTO menu_items (name, category, type, price, recipe_cost, is_available, description, allergens, nutrition_info) 
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [itemData.name, itemData.category, itemData.type, itemData.price, itemData.recipe_cost,
+         itemData.is_available, itemData.description, itemData.allergens, itemData.nutrition_info]
+      );
+      
+      Utils.showNotification('Menu item added successfully!', 'success');
+      this.closeModal();
+      await this.loadMenu();
+      
+    } catch (error) {
+      console.error('Error saving menu item:', error);
+      Utils.showNotification('Error saving menu item', 'error');
+    }
+  },
+
+  // Edit menu item
+  async editMenuItem(itemId) {
+    try {
+      const item = await window.api.get('SELECT * FROM menu_items WHERE id = ?', [itemId]);
+      
+      if (!item) {
+        Utils.showNotification('Item not found', 'error');
+        return;
+      }
+      
+      const modalHTML = `
+        <div class="modal-overlay" id="menu-item-modal">
+          <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+              <h3 class="modal-title">Edit Menu Item</h3>
+              <button class="modal-close" onclick="Menu.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <form id="menu-item-form" onsubmit="Menu.updateMenuItem(event, ${itemId})">
+                <div class="modal-body-grid">
+                  <div class="form-group">
+                    <label class="form-label">Item Name *</label>
+                    <input type="text" id="item-name" required value="${item.name}">
+                  </div>
+                  
+                  <div class="form-group">
+                    <label class="form-label">Category *</label>
+                    <select id="item-category" required>
+                      <option value="starters" ${item.category === 'starters' ? 'selected' : ''}>Starters</option>
+                      <option value="main-course" ${item.category === 'main-course' ? 'selected' : ''}>Main Course</option>
+                      <option value="desserts" ${item.category === 'desserts' ? 'selected' : ''}>Desserts</option>
+                      <option value="beverages" ${item.category === 'beverages' ? 'selected' : ''}>Beverages</option>
+                      <option value="chinese" ${item.category === 'chinese' ? 'selected' : ''}>Chinese</option>
+                      <option value="indian" ${item.category === 'indian' ? 'selected' : ''}>Indian</option>
+                      <option value="continental" ${item.category === 'continental' ? 'selected' : ''}>Continental</option>
+                    </select>
+                  </div>
+                  
+                  <div class="form-group">
+                    <label class="form-label">Type *</label>
+                    <select id="item-type" required>
+                      <option value="veg" ${item.type === 'veg' ? 'selected' : ''}>Vegetarian</option>
+                      <option value="non-veg" ${item.type === 'non-veg' ? 'selected' : ''}>Non-Vegetarian</option>
+                      <option value="vegan" ${item.type === 'vegan' ? 'selected' : ''}>Vegan</option>
+                      <option value="egg" ${item.type === 'egg' ? 'selected' : ''}>Egg</option>
+                    </select>
+                  </div>
+                  
+                  <div class="form-group">
+                    <label class="form-label">Price (₹) *</label>
+                    <input type="number" id="item-price" required min="0" step="0.01" value="${item.price}">
+                  </div>
+                  
+                  <div class="form-group">
+                    <label class="form-label">Recipe Cost (₹)</label>
+                    <input type="number" id="item-cost" min="0" step="0.01" value="${item.recipe_cost || 0}">
+                  </div>
+                  
+                  <div class="form-group">
+                    <label class="form-label">Available</label>
+                    <select id="item-available">
+                      <option value="1" ${item.is_available ? 'selected' : ''}>Yes</option>
+                      <option value="0" ${!item.is_available ? 'selected' : ''}>No</option>
+                    </select>
+                  </div>
+                  
+                  <div class="form-group full-width">
+                    <label class="form-label">Description</label>
+                    <textarea id="item-description" rows="2">${item.description || ''}</textarea>
+                  </div>
+                  
+                  <div class="form-group full-width">
+                    <label class="form-label">Allergens (comma-separated)</label>
+                    <input type="text" id="item-allergens" value="${item.allergens || ''}">
+                  </div>
+                  
+                  <div class="form-group full-width">
+                    <label class="form-label">Nutrition Info</label>
+                    <textarea id="item-nutrition" rows="2">${item.nutrition_info || ''}</textarea>
+                  </div>
+                </div>
+              </form>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" onclick="Menu.closeModal()">Cancel</button>
+              <button class="btn btn-primary" onclick="document.getElementById('menu-item-form').requestSubmit()">
+                Update Item
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+      
+    } catch (error) {
+      console.error('Error loading menu item:', error);
+      Utils.showNotification('Error loading item', 'error');
+    }
+  },
+
+  // Update menu item
+  async updateMenuItem(event, itemId) {
+    event.preventDefault();
+    
+    const itemData = {
+      name: document.getElementById('item-name').value.trim(),
+      category: document.getElementById('item-category').value,
+      type: document.getElementById('item-type').value,
+      price: parseFloat(document.getElementById('item-price').value),
+      recipe_cost: parseFloat(document.getElementById('item-cost').value) || 0,
+      is_available: parseInt(document.getElementById('item-available').value),
+      description: document.getElementById('item-description').value.trim() || null,
+      allergens: document.getElementById('item-allergens').value.trim() || null,
+      nutrition_info: document.getElementById('item-nutrition').value.trim() || null
+    };
+    
+    try {
+     await window.api.run(
+
+        `UPDATE menu_items 
+         SET name = ?, category = ?, type = ?, price = ?, recipe_cost = ?, 
+             is_available = ?, description = ?, allergens = ?, nutrition_info = ?
+         WHERE id = ?`,
+        [itemData.name, itemData.category, itemData.type, itemData.price, itemData.recipe_cost,
+         itemData.is_available, itemData.description, itemData.allergens, itemData.nutrition_info, itemId]
+      );
+      
+      Utils.showNotification('Menu item updated successfully!', 'success');
+      this.closeModal();
+      await this.loadMenuItems();
+      
+    } catch (error) {
+      console.error('Error updating menu item:', error);
+      Utils.showNotification('Error updating menu item', 'error');
+    }
+  },
+
+  // View recipe details
+  async viewRecipe(itemId) {
+    try {
+     const item = await window.api.get('SELECT * FROM menu_items WHERE id = ?', [itemId]);
+
+      if (!item) {
+        Utils.showNotification('Item not found', 'error');
+        return;
+      }
+      
+      const profit = item.price - (item.recipe_cost || 0);
+      const profitMargin = item.price > 0 ? ((profit / item.price) * 100).toFixed(1) : 0;
+      
+      const modalHTML = `
+        <div class="modal-overlay" id="recipe-modal">
+          <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+              <h3 class="modal-title">Recipe Details - ${item.name}</h3>
+              <button class="modal-close" onclick="Menu.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="recipe-cost-table">
+                <table>
+                  <tr>
+                    <td><strong>Selling Price</strong></td>
+                    <td class="text-right"><strong>${Utils.formatCurrency(item.price)}</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Recipe Cost</td>
+                    <td class="text-right">${Utils.formatCurrency(item.recipe_cost || 0)}</td>
+                  </tr>
+                  <tr style="background: var(--accent-green-light);">
+                    <td><strong>Profit per Dish</strong></td>
+                    <td class="text-right"><strong style="color: var(--accent-green);">${Utils.formatCurrency(profit)}</strong></td>
+                  </tr>
+                  <tr>
+                    <td>Profit Margin</td>
+                    <td class="text-right"><strong>${profitMargin}%</strong></td>
+                  </tr>
+                </table>
+              </div>
+              
+              ${item.allergens ? `
+                <div style="margin-top: var(--spacing-lg);">
+                  <h4>Allergens</h4>
+                  <p>${item.allergens}</p>
+                </div>
+              ` : ''}
+              
+              ${item.nutrition_info ? `
+                <div style="margin-top: var(--spacing-md);">
+                  <h4>Nutrition Information</h4>
+                  <p>${item.nutrition_info}</p>
+                </div>
+              ` : ''}
+              
+              ${item.description ? `
+                <div style="margin-top: var(--spacing-md);">
+                  <h4>Description</h4>
+                  <p>${item.description}</p>
+                </div>
+              ` : ''}
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" onclick="Menu.closeModal()">Close</button>
+              <button class="btn btn-primary" onclick="Menu.closeModal(); Menu.editMenuItem(${itemId})">
+                Edit Item
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+      
+    } catch (error) {
+      console.error('Error viewing recipe:', error);
+      Utils.showNotification('Error loading recipe', 'error');
+    }
+  },
+
+  // Delete menu item
+  deleteMenuItem(itemId, itemName) {
+    Utils.showConfirm(
+      `Are you sure you want to delete "${itemName}"? This action cannot be undone.`,
+      async () => {
+        try {
+        await window.api.run('DELETE FROM menu_items WHERE id = ?', [itemId]);
+
+          Utils.showNotification('Menu item deleted successfully', 'success');
+          await this.loadMenuItems();
+        } catch (error) {
+          console.error('Error deleting menu item:', error);
+          Utils.showNotification('Error deleting menu item', 'error');
+        }
+      }
+    );
+  },
+
+  // Export menu to CSV
+  exportMenu() {
+    if (this.allItems.length === 0) {
+      Utils.showNotification('No menu items to export', 'warning');
+      return;
+    }
+    
+    const exportData = this.allItems.map(item => ({
+      Name: item.name,
+      Category: item.category,
+      Type: item.type,
+      Price: item.price,
+      'Recipe Cost': item.recipe_cost || 0,
+      'Profit': item.price - (item.recipe_cost || 0),
+      Available: item.is_available ? 'Yes' : 'No',
+      Allergens: item.allergens || '-',
+      Description: item.description || '-'
+    }));
+    
+    Utils.exportToCSV(exportData, 'menu');
+  },
+
+  // Close modal
+  closeModal() {
+    const modals = document.querySelectorAll('.modal-overlay');
+    modals.forEach(modal => modal.remove());
+  }
+};
+
+// Initialize menu page
+Menu.init();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Feedback</title>
+</head>
+<body>
+
+<style>
+/* Feedback Page Styles */
+.feedback-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.rating-overview {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  margin-bottom: var(--spacing-xl);
+  display: flex;
+  gap: var(--spacing-xl);
+  align-items: center;
+}
+
+.overall-rating {
+  text-align: center;
+  padding-right: var(--spacing-xl);
+  border-right: 2px solid var(--border-light);
+}
+
+.rating-number {
+  font-size: 72px;
+  font-weight: 700;
+  color: var(--accent-green);
+  line-height: 1;
+  margin-bottom: var(--spacing-sm);
+}
+
+.rating-stars {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin-bottom: var(--spacing-sm);
+}
+
+.rating-stars svg {
+  width: 32px;
+  height: 32px;
+  fill: #FFC107;
+}
+
+.rating-count {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.rating-breakdown {
+  flex: 1;
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+}
+
+.rating-row-label {
+  font-size: var(--font-size-sm);
+  min-width: 60px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rating-row-label svg {
+  width: 16px;
+  height: 16px;
+  fill: #FFC107;
+}
+
+.rating-bar {
+  flex: 1;
+  height: 12px;
+  background: var(--bg-secondary);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.rating-bar-fill {
+  height: 100%;
+  background: var(--accent-green);
+  transition: width 0.3s ease;
+}
+
+.rating-row-count {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  min-width: 40px;
+  text-align: right;
+}
+
+.feedback-filters {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-md);
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  flex-wrap: wrap;
+}
+
+.feedback-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.feedback-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.feedback-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+.feedback-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-md);
+}
+
+.feedback-customer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.customer-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.customer-info h4 {
+  margin: 0 0 4px 0;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.customer-meta {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.feedback-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.feedback-stars svg {
+  width: 20px;
+  height: 20px;
+}
+
+.star-filled {
+  fill: #FFC107;
+}
+
+.star-empty {
+  fill: var(--border-color);
+}
+
+.feedback-content {
+  margin-bottom: var(--spacing-md);
+}
+
+.feedback-text {
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.feedback-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--spacing-md);
+}
+
+.feedback-tag {
+  padding: 4px 10px;
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.feedback-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--border-light);
+}
+
+.sentiment-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.sentiment-positive {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.sentiment-neutral {
+  background: var(--warning-light);
+  color: #856404;
+}
+
+.sentiment-negative {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.feedback-form-section {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  margin-bottom: var(--spacing-xl);
+}
+
+.qr-code-display {
+  width: 200px;
+  height: 200px;
+  background: white;
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 80px;
+  margin: 0 auto var(--spacing-md);
+}
+
+@media (max-width: 1024px) {
+  .feedback-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .feedback-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+  
+  .rating-overview {
+    flex-direction: column;
+  }
+  
+  .overall-rating {
+    border-right: none;
+    border-bottom: 2px solid var(--border-light);
+    padding-right: 0;
+    padding-bottom: var(--spacing-lg);
+  }
+}
+
+@media (max-width: 768px) {
+  .feedback-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .feedback-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Customer Feedback & Reviews</h1>
+      <p class="text-muted">Monitor satisfaction and improve service quality</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="Feedback.showQRCode()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+        </svg>
+        Feedback QR Code
+      </button>
+      <button class="btn btn-primary" onclick="Feedback.exportFeedback()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="feedback-stats">
+    <div class="inv-stat-card">
+      <div class="stat-icon-box green">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-total-reviews">0</h3>
+        <p>Total Reviews</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box blue">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-positive">0</h3>
+        <p>Positive Reviews</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box orange">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-neutral">0</h3>
+        <p>Neutral Reviews</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box red">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.736 3h4.018a2 2 0 01.485.06l3.76.94m-7 10v5a2 2 0 002 2h.096c.5 0 .905-.405.905-.904 0-.715.211-1.413.608-2.008L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-negative">0</h3>
+        <p>Negative Reviews</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rating Overview -->
+  <div class="rating-overview">
+    <div class="overall-rating">
+      <div class="rating-number" id="overall-rating">0.0</div>
+      <div class="rating-stars" id="overall-stars">
+        <!-- Stars will be rendered here -->
+      </div>
+      <div class="rating-count" id="rating-count">0 reviews</div>
+    </div>
+    
+    <div class="rating-breakdown">
+      <div class="rating-row">
+        <div class="rating-row-label">
+          <span>5</span>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="rating-bar">
+          <div class="rating-bar-fill" id="bar-5" style="width: 0%"></div>
+        </div>
+        <div class="rating-row-count" id="count-5">0</div>
+      </div>
+      
+      <div class="rating-row">
+        <div class="rating-row-label">
+          <span>4</span>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="rating-bar">
+          <div class="rating-bar-fill" id="bar-4" style="width: 0%"></div>
+        </div>
+        <div class="rating-row-count" id="count-4">0</div>
+      </div>
+      
+      <div class="rating-row">
+        <div class="rating-row-label">
+          <span>3</span>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="rating-bar">
+          <div class="rating-bar-fill" id="bar-3" style="width: 0%"></div>
+        </div>
+        <div class="rating-row-count" id="count-3">0</div>
+      </div>
+      
+      <div class="rating-row">
+        <div class="rating-row-label">
+          <span>2</span>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="rating-bar">
+          <div class="rating-bar-fill" id="bar-2" style="width: 0%"></div>
+        </div>
+        <div class="rating-row-count" id="count-2">0</div>
+      </div>
+      
+      <div class="rating-row">
+        <div class="rating-row-label">
+          <span>1</span>
+          <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <div class="rating-bar">
+          <div class="rating-bar-fill" id="bar-1" style="width: 0%"></div>
+        </div>
+        <div class="rating-row-count" id="count-1">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="feedback-filters">
+    <button class="kds-filter-btn active" data-filter="all" onclick="Feedback.filterReviews('all')">
+      All Reviews
+    </button>
+    <button class="kds-filter-btn" data-filter="5" onclick="Feedback.filterReviews('5')">
+      ⭐ 5 Star
+    </button>
+    <button class="kds-filter-btn" data-filter="4" onclick="Feedback.filterReviews('4')">
+      ⭐ 4 Star
+    </button>
+    <button class="kds-filter-btn" data-filter="3" onclick="Feedback.filterReviews('3')">
+      ⭐ 3 Star
+    </button>
+    <button class="kds-filter-btn" data-filter="positive" onclick="Feedback.filterReviews('positive')">
+      😊 Positive
+    </button>
+    <button class="kds-filter-btn" data-filter="negative" onclick="Feedback.filterReviews('negative')">
+      😞 Negative
+    </button>
+    
+    <div class="search-box" style="flex: 1; max-width: 300px; margin-left: auto;">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+      <input type="text" id="feedback-search" placeholder="Search reviews...">
+    </div>
+  </div>
+
+  <!-- Feedback Grid -->
+  <div class="feedback-grid" id="feedback-grid">
+    <!-- Feedback cards will be loaded here -->
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// FEEDBACK PAGE LOGIC
+// ============================================
+
+const Feedback = {
+  allFeedback: [],
+  filteredFeedback: [],
+  currentFilter: 'all',
+  
+  async init() {
+    console.log('⭐ Initializing Feedback page...');
+    
+    // Load feedback
+    await this.loadFeedback();
+    
+    // Setup search
+    this.setupSearch();
+    
+    console.log('✅ Feedback page loaded');
+  },
+
+  // Load feedback
+  async loadFeedback() {
+    try {
+      // Load from database
+      this.allFeedback = await window.api.query(
+        'SELECT * FROM feedback ORDER BY created_at DESC'
+      );
+      
+      // If no feedback, create sample data
+      if (this.allFeedback.length === 0) {
+        await this.createSampleFeedback();
+        this.allFeedback = await window.api.query(
+          'SELECT * FROM feedback ORDER BY created_at DESC'
+        );
+      }
+      
+      this.filteredFeedback = [...this.allFeedback];
+      this.updateStats();
+      this.updateRatingOverview();
+      this.renderFeedback();
+      
+    } catch (error) {
+      console.error('Error loading feedback:', error);
+      Utils.showNotification('Error loading feedback', 'error');
+      
+      // Show empty state even on error
+      this.filteredFeedback = [];
+      this.renderFeedback();
+    }
+  },
+
+  // Create sample feedback
+  async createSampleFeedback() {
+    const samples = [
+      { 
+        name: 'Rajesh Kumar', 
+        phone: '9876543210', 
+        rating: 5, 
+        comment: 'Excellent food quality and service! The biryani was amazing. Will definitely visit again.', 
+        sentiment: 'positive' 
+      },
+      { 
+        name: 'Priya Sharma', 
+        phone: '9876543211', 
+        rating: 4, 
+        comment: 'Good experience overall. Food was tasty but service was a bit slow during peak hours.', 
+        sentiment: 'positive' 
+      },
+      { 
+        name: 'Amit Patel', 
+        phone: '9876543212', 
+        rating: 5, 
+        comment: 'Best restaurant in town! Amazing ambiance and delicious food. Highly recommended!', 
+        sentiment: 'positive' 
+      },
+      { 
+        name: 'Sneha Reddy', 
+        phone: '9876543213', 
+        rating: 3, 
+        comment: 'Average experience. Food was okay but expected better quality for the price.', 
+        sentiment: 'neutral' 
+      },
+      { 
+        name: 'Vikram Singh', 
+        phone: '9876543214', 
+        rating: 5, 
+        comment: 'Outstanding! The staff was very friendly and the food was perfect. Great value for money.', 
+        sentiment: 'positive' 
+      },
+      { 
+        name: 'Neha Gupta', 
+        phone: '9876543215', 
+        rating: 2, 
+        comment: 'Disappointed with the service. Food took too long and wasn\'t as described in menu.', 
+        sentiment: 'negative' 
+      }
+    ];
+    
+    try {
+      for (const sample of samples) {
+        await window.api.run(
+          `INSERT INTO feedback (customer_name, customer_phone, rating, comments, sentiment, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)`,
+          [sample.name, sample.phone, sample.rating, sample.comment, sample.sentiment, new Date().toISOString()]
+        );
+      }
+      console.log('✅ Sample feedback created');
+    } catch (error) {
+      console.error('Error creating sample feedback:', error);
+    }
+  },
+
+  // Update statistics
+  updateStats() {
+    const total = this.allFeedback.length;
+    const positive = this.allFeedback.filter(f => f.sentiment === 'positive').length;
+    const neutral = this.allFeedback.filter(f => f.sentiment === 'neutral').length;
+    const negative = this.allFeedback.filter(f => f.sentiment === 'negative').length;
+    
+    document.getElementById('stat-total-reviews').textContent = total;
+    document.getElementById('stat-positive').textContent = positive;
+    document.getElementById('stat-neutral').textContent = neutral;
+    document.getElementById('stat-negative').textContent = negative;
+  },
+
+  // Update rating overview
+  updateRatingOverview() {
+    const total = this.allFeedback.length;
+    
+    if (total === 0) {
+      document.getElementById('overall-rating').textContent = '0.0';
+      document.getElementById('rating-count').textContent = '0 reviews';
+      document.getElementById('overall-stars').innerHTML = '';
+      
+      // Reset all bars
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById(`bar-${i}`).style.width = '0%';
+        document.getElementById(`count-${i}`).textContent = '0';
+      }
+      return;
+    }
+    
+    // Calculate average rating
+    const avgRating = this.allFeedback.reduce((sum, f) => sum + f.rating, 0) / total;
+    document.getElementById('overall-rating').textContent = avgRating.toFixed(1);
+    document.getElementById('rating-count').textContent = `${total} ${total === 1 ? 'review' : 'reviews'}`;
+    
+    // Render stars
+    this.renderStars('overall-stars', avgRating);
+    
+    // Calculate rating distribution
+    for (let i = 1; i <= 5; i++) {
+      const count = this.allFeedback.filter(f => f.rating === i).length;
+      const percentage = total > 0 ? (count / total * 100) : 0;
+      
+      document.getElementById(`bar-${i}`).style.width = percentage + '%';
+      document.getElementById(`count-${i}`).textContent = count;
+    }
+  },
+
+  // Render stars
+  renderStars(containerId, rating) {
+    const container = document.getElementById(containerId);
+    let html = '';
+    
+    for (let i = 1; i <= 5; i++) {
+      if (i <= Math.floor(rating)) {
+        html += `<svg viewBox="0 0 24 24" class="star-filled"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+      } else if (i - rating < 1 && i - rating > 0) {
+        // Half star
+        html += `<svg viewBox="0 0 24 24" class="star-filled"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+      } else {
+        html += `<svg viewBox="0 0 24 24" class="star-empty"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+      }
+    }
+    
+    container.innerHTML = html;
+  },
+
+  // Filter reviews
+  filterReviews(filter) {
+    this.currentFilter = filter;
+    
+    // Update active button
+    document.querySelectorAll('.kds-filter-btn').forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.getAttribute('data-filter') === filter) {
+        btn.classList.add('active');
+      }
+    });
+    
+    // Apply filter
+    if (filter === 'all') {
+      this.filteredFeedback = [...this.allFeedback];
+    } else if (filter === 'positive' || filter === 'negative' || filter === 'neutral') {
+      this.filteredFeedback = this.allFeedback.filter(f => f.sentiment === filter);
+    } else {
+      // Filter by star rating
+      this.filteredFeedback = this.allFeedback.filter(f => f.rating === parseInt(filter));
+    }
+    
+    this.renderFeedback();
+    Utils.showNotification(`Showing ${this.filteredFeedback.length} reviews`, 'info');
+  },
+
+  // Setup search
+  setupSearch() {
+    const searchInput = document.getElementById('feedback-search');
+    let searchTimeout;
+    
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        
+        if (!searchTerm) {
+          this.filterReviews(this.currentFilter);
+          return;
+        }
+        
+        this.filteredFeedback = this.allFeedback.filter(f => 
+          f.customer_name.toLowerCase().includes(searchTerm) ||
+          (f.comments && f.comments.toLowerCase().includes(searchTerm)) ||
+          (f.customer_phone && f.customer_phone.includes(searchTerm))
+        );
+        
+        this.renderFeedback();
+      }, 300);
+    });
+  },
+
+  // Render feedback
+  renderFeedback() {
+    const grid = document.getElementById('feedback-grid');
+    
+    if (this.filteredFeedback.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1; text-align: center; padding: 60px 20px;">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 80px; height: 80px; margin: 0 auto 16px; color: var(--text-muted);">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+          </svg>
+          <h3>No Reviews Found</h3>
+          <p class="text-muted">No feedback matches your current filter</p>
+        </div>
+      `;
+      return;
+    }
+    
+    let html = '';
+    
+    this.filteredFeedback.forEach(feedback => {
+      const initial = feedback.customer_name.charAt(0).toUpperCase();
+      const starsHTML = this.getStarsHTML(feedback.rating);
+      const timeAgo = Utils.timeAgo(feedback.created_at);
+      const phone = feedback.customer_phone || 'N/A';
+      const comment = feedback.comments || 'No comment provided';
+      
+      html += `
+        <div class="feedback-card">
+          <span class="sentiment-badge sentiment-${feedback.sentiment}">
+            ${Utils.capitalize(feedback.sentiment)}
+          </span>
+          
+          <div class="feedback-header">
+            <div class="feedback-customer">
+              <div class="customer-avatar">${initial}</div>
+              <div class="customer-info">
+                <h4>${feedback.customer_name}</h4>
+                <div class="customer-meta">
+                  <span>📞 ${phone}</span>
+                  <span>•</span>
+                  <span>${timeAgo}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="feedback-stars">
+            ${starsHTML}
+          </div>
+          
+          <div class="feedback-content">
+            <div class="feedback-text">"${Utils.escapeHTML(comment)}"</div>
+          </div>
+          
+          ${feedback.rating >= 4 ? `
+            <div class="feedback-tags">
+              <span class="feedback-tag">Great Service</span>
+              <span class="feedback-tag">Quality Food</span>
+            </div>
+          ` : feedback.rating <= 2 ? `
+            <div class="feedback-tags">
+              <span class="feedback-tag" style="background: var(--danger-light); color: var(--danger);">Needs Attention</span>
+            </div>
+          ` : ''}
+          
+          <div class="feedback-actions">
+            <button class="btn btn-sm btn-primary" onclick="Feedback.respondToFeedback(${feedback.id}, '${Utils.escapeHTML(feedback.customer_name)}')">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+              </svg>
+              Respond
+            </button>
+            <button class="btn btn-sm btn-secondary" onclick="Feedback.shareFeedback(${feedback.id})">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+              </svg>
+              Share
+            </button>
+          </div>
+        </div>
+      `;
+    });
+    
+    grid.innerHTML = html;
+  },
+
+  // Get stars HTML
+  getStarsHTML(rating) {
+    let html = '';
+    for (let i = 1; i <= 5; i++) {
+      if (i <= rating) {
+        html += `<svg viewBox="0 0 24 24" class="star-filled"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+      } else {
+        html += `<svg viewBox="0 0 24 24" class="star-empty"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+      }
+    }
+    return html;
+  },
+
+  // Show QR Code
+  showQRCode() {
+    const feedbackURL = `${window.location.origin}/feedback-form.html`;
+    
+    const modalHTML = `
+      <div class="modal-overlay" id="qr-modal">
+        <div class="modal" style="max-width: 500px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Feedback QR Code</h3>
+            <button class="modal-close" onclick="Feedback.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body" style="text-align: center;">
+            <p style="margin-bottom: 20px; color: var(--text-muted);">
+              Customers can scan this QR code to submit feedback
+            </p>
+            <div class="qr-code-display">
+              📱
+            </div>
+            <p style="margin-top: 20px; font-weight: 600; word-break: break-all; font-size: 14px;">
+              ${feedbackURL}
+            </p>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+              Print this QR code and place it on tables
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Feedback.closeModal()">Close</button>
+            <button class="btn btn-primary" onclick="Feedback.printQRCode()">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+              </svg>
+              Print QR Code
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Print QR Code
+  printQRCode() {
+    window.print();
+    Utils.showNotification('Opening print dialog...', 'success');
+    this.closeModal();
+  },
+
+  // Respond to feedback
+  respondToFeedback(feedbackId, customerName) {
+    const modalHTML = `
+      <div class="modal-overlay" id="respond-modal">
+        <div class="modal" style="max-width: 600px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Respond to ${customerName}</h3>
+            <button class="modal-close" onclick="Feedback.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label">Your Response</label>
+              <textarea id="response-text" rows="5" placeholder="Thank you for your feedback..." style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;"></textarea>
+            </div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+              This response will be sent to the customer via SMS/Email
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Feedback.closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="Feedback.sendResponse(${feedbackId})">
+              Send Response
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Send response
+  sendResponse(feedbackId) {
+    const responseText = document.getElementById('response-text').value.trim();
+    
+    if (!responseText) {
+      Utils.showNotification('Please enter a response', 'warning');
+      return;
+    }
+    
+    Utils.showNotification('Response sent successfully!', 'success');
+    this.closeModal();
+  },
+
+  // Share feedback
+  shareFeedback(feedbackId) {
+    const feedback = this.allFeedback.find(f => f.id === feedbackId);
+    if (!feedback) return;
+    
+    const shareText = `⭐ ${feedback.rating}/5 - "${feedback.comments}" - ${feedback.customer_name}`;
+    
+    if (navigator.share) {
+      navigator.share({
+        title: 'Customer Feedback',
+        text: shareText
+      }).then(() => {
+        Utils.showNotification('Feedback shared!', 'success');
+      }).catch(() => {
+        this.copyToClipboard(shareText);
+      });
+    } else {
+      this.copyToClipboard(shareText);
+    }
+  },
+
+  // Copy to clipboard
+  copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      Utils.showNotification('Copied to clipboard!', 'success');
+    }).catch(() => {
+      Utils.showNotification('Failed to copy', 'error');
+    });
+  },
+
+  // Export feedback
+  exportFeedback() {
+    if (this.allFeedback.length === 0) {
+      Utils.showNotification('No feedback to export', 'warning');
+      return;
+    }
+    
+    const exportData = this.allFeedback.map(feedback => ({
+      'Customer Name': feedback.customer_name,
+      'Phone': feedback.customer_phone || 'N/A',
+      'Rating': feedback.rating,
+      'Sentiment': Utils.capitalize(feedback.sentiment),
+      'Comment': feedback.comments || '',
+      'Date': Utils.formatDateTime(feedback.created_at)
+    }));
+    
+    Utils.exportToCSV(exportData, 'customer-feedback');
+  },
+
+  // Close modal
+  closeModal() {
+    const modals = document.querySelectorAll('.modal-overlay');
+    modals.forEach(modal => modal.remove());
+  }
+};
+
+// Initialize feedback page
+Feedback.init();
+
+</script>
+
+</body>
+</html>

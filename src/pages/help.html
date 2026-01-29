@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Help & Documentation</title>
+</head>
+<body>
+
+<style>
+/* Help Page Styles */
+.help-container {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: var(--spacing-xl);
+}
+
+.help-sidebar {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+}
+
+.help-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-bottom: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.help-nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.help-nav-item.active {
+  background: var(--accent-green);
+  color: white;
+}
+
+.help-content {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+}
+
+.help-section {
+  display: none;
+}
+
+.help-section.active {
+  display: block;
+}
+
+.help-header {
+  margin-bottom: var(--spacing-xl);
+  padding-bottom: var(--spacing-lg);
+  border-bottom: 2px solid var(--border-light);
+}
+
+.help-header h1 {
+  margin: 0 0 8px 0;
+  font-size: 36px;
+}
+
+.help-header p {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  color: var(--text-muted);
+}
+
+.faq-item {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.faq-item:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.faq-question {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: var(--font-size-md);
+}
+
+.faq-answer {
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  display: none;
+}
+
+.faq-item.open .faq-answer {
+  display: block;
+}
+
+.feature-card {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+}
+
+.feature-card h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.feature-card p {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: var(--spacing-sm);
+}
+
+.feature-card ul {
+  margin: var(--spacing-sm) 0;
+  padding-left: 20px;
+}
+
+.feature-card li {
+  margin-bottom: var(--spacing-xs);
+  color: var(--text-secondary);
+}
+
+.contact-card {
+  background: var(--accent-green-light);
+  border: 1px solid var(--accent-green);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+  text-align: center;
+  margin-top: var(--spacing-xl);
+}
+
+.contact-card h3 {
+  margin: 0 0 var(--spacing-md) 0;
+  color: var(--accent-green);
+}
+
+.contact-card p {
+  margin-bottom: var(--spacing-lg);
+}
+
+@media (max-width: 1024px) {
+  .help-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .help-sidebar {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+  }
+  
+  .help-nav-item {
+    white-space: nowrap;
+  }
+}
+</style>
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Help & Documentation</h1>
+      <p class="text-muted">Get started and learn how to use the system</p>
+    </div>
+    <div class="header-actions">
+  <button class="btn btn-secondary" onclick="Help.printHelp()">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+    </svg>
+    Print Help
+  </button>
+  <button class="btn btn-secondary" onclick="Help.searchHelp()">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+    </svg>
+    Search Help
+  </button>
+  <button class="btn btn-primary" onclick="Help.contactSupport()">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+    </svg>
+    Contact Support
+  </button>
+</div>
+
+  </div>
+
+  <div class="help-container">
+    
+    <!-- Sidebar -->
+    <div class="help-sidebar">
+      <div class="help-nav-item active" onclick="Help.showSection('getting-started')">
+        🚀 Getting Started
+      </div>
+      <div class="help-nav-item" onclick="Help.showSection('features')">
+        ✨ Features
+      </div>
+      <div class="help-nav-item" onclick="Help.showSection('faq')">
+        ❓ FAQ
+      </div>
+      <div class="help-nav-item" onclick="Help.showSection('tutorials')">
+        📚 Tutorials
+      </div>
+      <div class="help-nav-item" onclick="Help.showSection('shortcuts')">
+        ⌨️ Keyboard Shortcuts
+      </div>
+      <div class="help-nav-item" onclick="Help.showSection('troubleshooting')">
+        🔧 Troubleshooting
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="help-content">
+      
+      <!-- Getting Started -->
+      <div id="section-getting-started" class="help-section active">
+        <div class="help-header">
+          <h1>🚀 Getting Started</h1>
+          <p>Welcome to Restaurant Management System</p>
+        </div>
+        
+        <div class="feature-card">
+          <h3>📱 System Overview</h3>
+          <p>This is a complete restaurant management system with the following capabilities:</p>
+          <ul>
+            <li>Point of Sale (POS) for order taking</li>
+            <li>Kitchen Display System (KDS) for order tracking</li>
+            <li>Customer relationship management</li>
+            <li>Inventory and stock management</li>
+            <li>Staff attendance and payroll</li>
+            <li>Analytics and reporting</li>
+            <li>Marketing campaigns via WhatsApp</li>
+          </ul>
+        </div>
+        
+        <div class="feature-card">
+          <h3>🎯 Quick Start Guide</h3>
+          <ol style="padding-left: 20px; color: var(--text-secondary);">
+            <li style="margin-bottom: 12px;"><strong>Set up your restaurant profile</strong> - Go to Settings → Restaurant and add your details</li>
+            <li style="margin-bottom: 12px;"><strong>Add menu items</strong> - Navigate to Menu and create your dishes with prices</li>
+            <li style="margin-bottom: 12px;"><strong>Add inventory items</strong> - Go to Inventory and track your stock</li>
+            <li style="margin-bottom: 12px;"><strong>Add staff members</strong> - Go to Staff and add your team</li>
+            <li style="margin-bottom: 12px;"><strong>Start taking orders</strong> - Use the Orders page to create new orders</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Features -->
+      <div id="section-features" class="help-section">
+        <div class="help-header">
+          <h1>✨ Features</h1>
+          <p>Explore all the powerful features</p>
+        </div>
+        
+        <div class="feature-card">
+          <h3>📊 Dashboard</h3>
+          <p>Get a real-time overview of your business performance including:</p>
+          <ul>
+            <li>Today's revenue and orders</li>
+            <li>Active orders and tables</li>
+            <li>Top selling items</li>
+            <li>Recent activities</li>
+          </ul>
+        </div>
+        
+        <div class="feature-card">
+          <h3>👥 Customer Management</h3>
+          <p>Build and maintain customer relationships:</p>
+          <ul>
+            <li>Store customer contact information</li>
+            <li>Track visit history and spending</li>
+            <li>Loyalty program management</li>
+            <li>Birthday reminders</li>
+          </ul>
+        </div>
+        
+        <div class="feature-card">
+          <h3>🍽️ Menu Management</h3>
+          <p>Complete control over your menu:</p>
+          <ul>
+            <li>Add/edit dishes with photos</li>
+            <li>Organize by categories</li>
+            <li>Set prices and availability</li>
+            <li>Special offers and discounts</li>
+          </ul>
+        </div>
+        
+        <div class="feature-card">
+          <h3>📋 Order Management</h3>
+          <p>Efficient order processing:</p>
+          <ul>
+            <li>Quick order entry</li>
+            <li>Table management</li>
+            <li>Order modifications</li>
+            <li>Multiple payment methods</li>
+          </ul>
+        </div>
+        
+        <div class="feature-card">
+          <h3>🍳 Kitchen Display System</h3>
+          <p>Real-time kitchen operations:</p>
+          <ul>
+            <li>Live order tracking</li>
+            <li>Priority-based display</li>
+            <li>Order timer alerts</li>
+            <li>Status updates</li>
+          </ul>
+        </div>
+        
+        <div class="feature-card">
+          <h3>📦 Inventory Management</h3>
+          <p>Track your stock efficiently:</p>
+          <ul>
+            <li>Stock level monitoring</li>
+            <li>Low stock alerts</li>
+            <li>Stock in/out transactions</li>
+            <li>Supplier management</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div id="section-faq" class="help-section">
+        <div class="help-header">
+          <h1>❓ Frequently Asked Questions</h1>
+          <p>Common questions and answers</p>
+        </div>
+        
+        <div class="faq-item" onclick="Help.toggleFAQ(this)">
+          <div class="faq-question">
+            How do I add a new menu item?
+            <span>▼</span>
+          </div>
+          <div class="faq-answer">
+            Go to the Menu page, click the "Add Item" button, fill in the details (name, price, category, description), and click Save. Your item will be added to the menu immediately.
+          </div>
+        </div>
+        
+        <div class="faq-item" onclick="Help.toggleFAQ(this)">
+          <div class="faq-question">
+            How do I track inventory stock levels?
+            <span>▼</span>
+          </div>
+          <div class="faq-answer">
+            Navigate to the Inventory page where you can see current stock levels, add new items, and update quantities. The system will alert you when stock runs low.
+          </div>
+        </div>
+        
+        <div class="faq-item" onclick="Help.toggleFAQ(this)">
+          <div class="faq-question">
+            Can I print receipts?
+            <span>▼</span>
+          </div>
+          <div class="faq-answer">
+            Yes! Go to Settings → Printer to configure your thermal printer. You can set up auto-printing for bills and KOT (Kitchen Order Tickets).
+          </div>
+        </div>
+        
+        <div class="faq-item" onclick="Help.toggleFAQ(this)">
+          <div class="faq-question">
+            How do I send WhatsApp messages to customers?
+            <span>▼</span>
+          </div>
+          <div class="faq-answer">
+            Go to the Marketing page and click "Bulk WhatsApp" or create a campaign using the templates. You can send offers, birthday wishes, and promotions directly.
+          </div>
+        </div>
+        
+        <div class="faq-item" onclick="Help.toggleFAQ(this)">
+          <div class="faq-question">
+            How do I backup my data?
+            <span>▼</span>
+          </div>
+          <div class="faq-answer">
+            Go to Settings → Backup & Data, and click "Create Backup". This will download a JSON file with all your data. You can restore it anytime using the "Restore Backup" button.
+          </div>
+        </div>
+        
+        <div class="faq-item" onclick="Help.toggleFAQ(this)">
+          <div class="faq-question">
+            How do I manage staff attendance?
+            <span>▼</span>
+          </div>
+          <div class="faq-answer">
+            Go to the Staff page, click the "Attendance" tab, and mark employees as present, absent, or on leave. The system tracks attendance history automatically.
+          </div>
+        </div>
+      </div>
+
+      <!-- Tutorials -->
+      <div id="section-tutorials" class="help-section">
+        <div class="help-header">
+          <h1>📚 Video Tutorials</h1>
+          <p>Step-by-step video guides</p>
+        </div>
+        
+        <div class="feature-card">
+          <h3>🎬 Coming Soon!</h3>
+          <p>Video tutorials are being created to help you master the system. Check back soon for:</p>
+          <ul>
+            <li>System setup walkthrough</li>
+            <li>Taking your first order</li>
+            <li>Managing inventory efficiently</li>
+            <li>Creating marketing campaigns</li>
+            <li>Generating reports</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Keyboard Shortcuts -->
+      <div id="section-shortcuts" class="help-section">
+        <div class="help-header">
+          <h1>⌨️ Keyboard Shortcuts</h1>
+          <p>Work faster with keyboard shortcuts</p>
+        </div>
+        
+        <div class="feature-card">
+          <h3>Global Shortcuts</h3>
+          <ul>
+            <li><strong>Ctrl + N</strong> - New Order</li>
+            <li><strong>Ctrl + S</strong> - Save</li>
+            <li><strong>Ctrl + P</strong> - Print</li>
+            <li><strong>Ctrl + F</strong> - Search</li>
+            <li><strong>Esc</strong> - Close Modal</li>
+          </ul>
+        </div>
+        
+        <div class="feature-card">
+          <h3>Navigation Shortcuts</h3>
+          <ul>
+            <li><strong>Alt + D</strong> - Dashboard</li>
+            <li><strong>Alt + O</strong> - Orders</li>
+            <li><strong>Alt + M</strong> - Menu</li>
+            <li><strong>Alt + I</strong> - Inventory</li>
+            <li><strong>Alt + C</strong> - Customers</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Troubleshooting -->
+      <div id="section-troubleshooting" class="help-section">
+        <div class="help-header">
+          <h1>🔧 Troubleshooting</h1>
+          <p>Solutions to common issues</p>
+        </div>
+        
+        <div class="feature-card">
+          <h3>Data Not Saving</h3>
+          <p><strong>Solution:</strong> Make sure you're clicking the Save button. Check your browser console (F12) for any errors. Clear browser cache if needed.</p>
+        </div>
+        
+        <div class="feature-card">
+          <h3>Printer Not Working</h3>
+          <p><strong>Solution:</strong> Verify printer is connected and turned on. Check Settings → Printer configuration. Ensure your browser allows printing.</p>
+        </div>
+        
+        <div class="feature-card">
+          <h3>Slow Performance</h3>
+          <p><strong>Solution:</strong> Clear browser cache and cookies. Close unnecessary tabs. If you have too much data, create a backup and archive old records.</p>
+        </div>
+        
+        <div class="feature-card">
+          <h3>Login Issues</h3>
+          <p><strong>Solution:</strong> Check your internet connection. Clear browser cache. Try incognito/private mode. Reset password if needed.</p>
+        </div>
+      </div>
+
+      <!-- Contact Support -->
+      <div class="contact-card">
+        <h3>📞 Need More Help?</h3>
+        <p>Our support team is here to assist you</p>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <button class="btn btn-primary">
+            Email Support
+          </button>
+          <button class="btn btn-secondary">
+            WhatsApp: +91 9876543210
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// HELP PAGE LOGIC
+// ============================================
+const Help = {
+  init() {
+    console.log('📚 Initializing Help page...');
+    
+    // Setup keyboard shortcuts
+    this.setupKeyboardShortcuts();
+    
+    console.log('✅ Help page loaded');
+  },
+
+  // Show section
+  showSection(sectionName) {
+    // Hide all sections
+    document.querySelectorAll('.help-section').forEach(section => {
+      section.classList.remove('active');
+    });
+    
+    // Show selected section
+    const targetSection = document.getElementById('section-' + sectionName);
+    if (targetSection) {
+      targetSection.classList.add('active');
+      
+      // Scroll to top of content area
+      targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    
+    // Update nav
+    document.querySelectorAll('.help-nav-item').forEach(item => {
+      item.classList.remove('active');
+    });
+    
+    // Find and activate the clicked nav item
+    const clickedItem = event?.currentTarget;
+    if (clickedItem) {
+      clickedItem.classList.add('active');
+    }
+    
+    Utils.showNotification(`Showing: ${this.getSectionTitle(sectionName)}`, 'info');
+  },
+
+  // Get section title
+  getSectionTitle(sectionName) {
+    const titles = {
+      'getting-started': 'Getting Started',
+      'features': 'Features',
+      'faq': 'FAQ',
+      'tutorials': 'Tutorials',
+      'shortcuts': 'Keyboard Shortcuts',
+      'troubleshooting': 'Troubleshooting'
+    };
+    return titles[sectionName] || sectionName;
+  },
+
+  // Toggle FAQ
+  toggleFAQ(element) {
+    const wasOpen = element.classList.contains('open');
+    
+    // Close all FAQs
+    document.querySelectorAll('.faq-item').forEach(item => {
+      item.classList.remove('open');
+    });
+    
+    // Open clicked one if it wasn't already open
+    if (!wasOpen) {
+      element.classList.add('open');
+    }
+  },
+
+  // Search help
+  searchHelp() {
+    const modalHTML = `
+      <div class="modal-overlay" id="search-modal">
+        <div class="modal" style="max-width: 600px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Search Help Topics</h3>
+            <button class="modal-close" onclick="Help.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <input 
+                type="text" 
+                id="help-search-input" 
+                placeholder="Type to search..."
+                style="width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 16px;"
+                autofocus
+              >
+            </div>
+            <div id="search-results" style="margin-top: 20px; max-height: 400px; overflow-y: auto;">
+              <p style="text-align: center; color: var(--text-muted); padding: 40px;">
+                Start typing to search help topics...
+              </p>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Help.closeModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+    // Setup search functionality
+    const searchInput = document.getElementById('help-search-input');
+    let searchTimeout;
+    
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        this.performSearch(searchInput.value);
+      }, 300);
+    });
+  },
+
+  // Perform search
+  performSearch(query) {
+    const resultsContainer = document.getElementById('search-results');
+    
+    if (!query || query.trim().length < 2) {
+      resultsContainer.innerHTML = `
+        <p style="text-align: center; color: var(--text-muted); padding: 40px;">
+          Start typing to search help topics...
+        </p>
+      `;
+      return;
+    }
+    
+    const searchTerm = query.toLowerCase().trim();
+    
+    // Search topics
+    const topics = [
+      { title: 'Add Menu Item', section: 'faq', keywords: 'menu add item dish food create' },
+      { title: 'Track Inventory', section: 'faq', keywords: 'inventory stock track manage' },
+      { title: 'Print Receipts', section: 'faq', keywords: 'print receipt bill invoice' },
+      { title: 'WhatsApp Messages', section: 'faq', keywords: 'whatsapp message marketing send' },
+      { title: 'Backup Data', section: 'faq', keywords: 'backup restore data export import' },
+      { title: 'Staff Attendance', section: 'faq', keywords: 'staff attendance employee leave' },
+      { title: 'Dashboard Overview', section: 'features', keywords: 'dashboard analytics reports stats' },
+      { title: 'Customer Management', section: 'features', keywords: 'customer crm loyalty visits' },
+      { title: 'Menu Management', section: 'features', keywords: 'menu items dishes categories price' },
+      { title: 'Order Management', section: 'features', keywords: 'orders billing pos payment table' },
+      { title: 'Kitchen Display', section: 'features', keywords: 'kitchen kds display orders cook' },
+      { title: 'Inventory Management', section: 'features', keywords: 'inventory stock supplier purchase' },
+      { title: 'Quick Start Guide', section: 'getting-started', keywords: 'start begin setup configure first' },
+      { title: 'Keyboard Shortcuts', section: 'shortcuts', keywords: 'keyboard shortcut keys hotkey fast' },
+      { title: 'Data Not Saving', section: 'troubleshooting', keywords: 'save error problem issue bug' },
+      { title: 'Printer Issues', section: 'troubleshooting', keywords: 'printer print thermal receipt kot' },
+      { title: 'Slow Performance', section: 'troubleshooting', keywords: 'slow performance lag cache speed' },
+      { title: 'Login Problems', section: 'troubleshooting', keywords: 'login password access authentication' }
+    ];
+    
+    const results = topics.filter(topic => 
+      topic.title.toLowerCase().includes(searchTerm) ||
+      topic.keywords.includes(searchTerm)
+    );
+    
+    if (results.length === 0) {
+      resultsContainer.innerHTML = `
+        <p style="text-align: center; color: var(--text-muted); padding: 40px;">
+          No results found for "${Utils.escapeHTML(query)}"
+        </p>
+      `;
+      return;
+    }
+    
+    let html = '<div style="display: flex; flex-direction: column; gap: 12px;">';
+    
+    results.forEach(result => {
+      html += `
+        <div 
+          style="padding: 16px; background: var(--bg-secondary); border-radius: 8px; cursor: pointer; transition: all 0.2s;"
+          onmouseover="this.style.background='var(--bg-hover)'"
+          onmouseout="this.style.background='var(--bg-secondary)'"
+          onclick="Help.closeModal(); Help.showSection('${result.section}');"
+        >
+          <h4 style="margin: 0 0 8px 0; font-size: 16px;">${result.title}</h4>
+          <p style="margin: 0; font-size: 14px; color: var(--text-muted);">
+            Found in: ${Utils.capitalize(result.section.replace('-', ' '))}
+          </p>
+        </div>
+      `;
+    });
+    
+    html += '</div>';
+    resultsContainer.innerHTML = html;
+  },
+
+  // Contact support
+  contactSupport() {
+    const modalHTML = `
+      <div class="modal-overlay" id="support-modal">
+        <div class="modal" style="max-width: 600px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Contact Support</h3>
+            <button class="modal-close" onclick="Help.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div style="text-align: center; padding: 20px;">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 80px; height: 80px; margin-bottom: 20px; color: var(--accent-green);">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+              <h2 style="margin-bottom: 16px;">We're Here to Help!</h2>
+              <p style="color: var(--text-muted); margin-bottom: 24px;">
+                Choose how you'd like to reach us
+              </p>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <button class="btn btn-primary" onclick="window.location.href='mailto:support@restaurant.com'" style="width: 100%; justify-content: center;">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 20px; height: 20px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                Email: support@restaurant.com
+              </button>
+              
+              <button class="btn btn-success" onclick="window.open('https://wa.me/919876543210', '_blank')" style="width: 100%; justify-content: center; background: #25D366;">
+                <svg fill="currentColor" viewBox="0 0 24 24" style="width: 20px; height: 20px;">
+                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+                </svg>
+                WhatsApp: +91 9876543210
+              </button>
+              
+              <button class="btn btn-secondary" onclick="window.open('tel:+919876543210')" style="width: 100%; justify-content: center;">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 20px; height: 20px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                </svg>
+                Call: +91 9876543210
+              </button>
+            </div>
+            
+            <p style="text-align: center; font-size: 14px; color: var(--text-muted); margin-top: 24px;">
+              Support Hours: Mon-Sat, 9:00 AM - 6:00 PM IST
+            </p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Help.closeModal()">Close</button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Setup keyboard shortcuts
+  setupKeyboardShortcuts() {
+    document.addEventListener('keydown', (e) => {
+      // Ctrl + F - Search help
+      if (e.ctrlKey && e.key === 'f') {
+        e.preventDefault();
+        this.searchHelp();
+      }
+      
+      // Esc - Close modal
+      if (e.key === 'Escape') {
+        this.closeModal();
+      }
+    });
+  },
+
+  // Print help page
+  printHelp() {
+    window.print();
+    Utils.showNotification('Opening print dialog...', 'info');
+  },
+
+  // Close modal
+  closeModal() {
+    const modals = document.querySelectorAll('.modal-overlay');
+    modals.forEach(modal => modal.remove());
+  }
+};
+
+// Initialize help page
+Help.init();
+</script>
+
+</body>
+</html>

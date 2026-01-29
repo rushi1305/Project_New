@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Billing & POS</title>
+</head>
+<body>
+
+<style>
+/* Billing Page Styles */
+.billing-container {
+  display: grid;
+  grid-template-columns: 1fr 450px;
+  gap: var(--spacing-lg);
+  height: calc(100vh - 180px);
+}
+
+.menu-selection-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  overflow: hidden;
+}
+
+.menu-categories {
+  display: flex;
+  gap: var(--spacing-sm);
+  overflow-x: auto;
+  padding-bottom: var(--spacing-sm);
+}
+
+.category-chip {
+  padding: 10px 20px;
+  background: var(--bg-primary);
+  border: 2px solid var(--border-color);
+  border-radius: 25px;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast);
+}
+
+.category-chip:hover {
+  border-color: var(--accent-green);
+  background: var(--accent-green-light);
+}
+
+.category-chip.active {
+  background: var(--accent-green);
+  color: white;
+  border-color: var(--accent-green);
+}
+
+.menu-items-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+}
+
+.menu-item-btn {
+  background: var(--bg-primary);
+  border: 2px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+
+.menu-item-btn:hover {
+  border-color: var(--accent-green);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.menu-item-btn.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.menu-item-btn.unavailable:hover {
+  transform: none;
+  border-color: var(--border-light);
+}
+
+.item-emoji {
+  font-size: 48px;
+  margin-bottom: var(--spacing-sm);
+}
+
+.item-type-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.type-veg {
+  background: #28A745;
+}
+
+.type-non-veg {
+  background: #DC3545;
+}
+
+.type-vegan {
+  background: #FFC107;
+}
+
+.type-egg {
+  background: #17A2B8;
+}
+
+.item-name-text {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+}
+
+.item-price-text {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--accent-green);
+}
+
+/* Cart Section */
+.cart-section {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cart-header {
+  padding: var(--spacing-lg);
+  border-bottom: 2px solid var(--border-light);
+  background: var(--accent-green);
+  color: white;
+}
+
+.cart-header h2 {
+  margin: 0 0 8px 0;
+  color: white;
+}
+
+.cart-meta {
+  display: flex;
+  gap: var(--spacing-lg);
+  font-size: var(--font-size-sm);
+  opacity: 0.95;
+}
+
+.cart-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cart-meta-item svg {
+  width: 16px;
+  height: 16px;
+}
+
+.cart-customer-section {
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.customer-select-wrapper {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.customer-select-wrapper select {
+  flex: 1;
+}
+
+.cart-items-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-md);
+}
+
+.cart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.cart-empty svg {
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--spacing-md);
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+}
+
+.cart-item-info {
+  flex: 1;
+}
+
+.cart-item-name {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.cart-item-price {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.qty-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.qty-btn:hover {
+  background: var(--accent-green);
+  color: white;
+  border-color: var(--accent-green);
+}
+
+.qty-display {
+  width: 40px;
+  text-align: center;
+  font-weight: 600;
+  font-size: var(--font-size-md);
+}
+
+.remove-item-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--danger);
+  background: var(--danger-light);
+  color: var(--danger);
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: all var(--transition-fast);
+}
+
+.remove-item-btn:hover {
+  background: var(--danger);
+  color: white;
+}
+
+.cart-summary {
+  padding: var(--spacing-lg);
+  border-top: 2px solid var(--border-light);
+  background: var(--bg-secondary);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.summary-row.total {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--accent-green);
+  padding-top: var(--spacing-sm);
+  border-top: 2px solid var(--border-color);
+  margin-top: var(--spacing-sm);
+}
+
+.discount-input-row {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.discount-input-row input {
+  flex: 1;
+  padding: 8px 12px;
+}
+
+.discount-input-row button {
+  padding: 8px 16px;
+}
+
+.checkout-button {
+  width: 100%;
+  padding: 16px;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin-top: var(--spacing-md);
+}
+
+/* Payment Modal */
+.payment-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.payment-option-btn {
+  padding: var(--spacing-lg);
+  border: 2px solid var(--border-color);
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.payment-option-btn:hover {
+  border-color: var(--accent-green);
+  background: var(--accent-green-light);
+}
+
+.payment-option-btn.selected {
+  border-color: var(--accent-green);
+  background: var(--accent-green-light);
+  border-width: 3px;
+}
+
+.payment-option-btn svg {
+  width: 32px;
+  height: 32px;
+}
+
+.payment-option-btn span {
+  font-weight: 600;
+}
+
+.qr-code-container {
+  text-align: center;
+  padding: var(--spacing-lg);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  margin: var(--spacing-lg) 0;
+}
+
+.qr-code-container canvas {
+  margin: var(--spacing-md) auto;
+  display: block;
+}
+
+.transaction-input {
+  margin-top: var(--spacing-md);
+}
+
+@media (max-width: 1200px) {
+  .billing-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .cart-section {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 60vh;
+    z-index: 100;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+}
+</style>
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Billing & POS</h1>
+      <p class="text-muted">Create new orders and process payments</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="Billing.clearCart()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+        Clear Cart
+      </button>
+      <button class="btn btn-secondary" onclick="App.loadPage('orders')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        View Orders
+      </button>
+    </div>
+  </div>
+
+  <!-- Billing Container -->
+  <div class="billing-container">
+    
+    <!-- Menu Selection -->
+    <div class="menu-selection-section">
+      
+      <!-- Category Tabs -->
+      <div class="menu-categories" id="category-tabs">
+        <!-- Categories will be loaded here -->
+      </div>
+
+      <!-- Menu Items Grid -->
+      <div class="menu-items-grid" id="menu-items-grid">
+        <!-- Menu items will be loaded here -->
+      </div>
+      
+    </div>
+
+    <!-- Cart Section -->
+    <div class="cart-section">
+      
+      <!-- Cart Header -->
+      <div class="cart-header">
+        <h2>Current Order</h2>
+        <div class="cart-meta">
+          <div class="cart-meta-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span id="order-time">--:--</span>
+          </div>
+          <div class="cart-meta-item">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+            </svg>
+            <span id="items-count">0 items</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Selection -->
+      <div class="cart-customer-section">
+        <label class="form-label" style="margin-bottom: 8px;">Customer & Order Type</label>
+        <div class="customer-select-wrapper">
+          <select id="customer-select" style="flex: 2;">
+            <option value="">Walk-in Customer</option>
+          </select>
+          <select id="order-type-select">
+            <option value="dine-in">Dine-in</option>
+            <option value="takeaway">Takeaway</option>
+            <option value="delivery">Delivery</option>
+          </select>
+        </div>
+        <div style="margin-top: 8px;">
+          <input type="text" id="table-number" placeholder="Table Number (optional)" style="width: 100%;">
+        </div>
+      </div>
+
+      <!-- Cart Items -->
+      <div class="cart-items-list" id="cart-items-list">
+        <div class="cart-empty">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+          <h3>Cart is Empty</h3>
+          <p>Add items from the menu to start</p>
+        </div>
+      </div>
+
+      <!-- Cart Summary -->
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <strong id="subtotal-amount">₹0.00</strong>
+        </div>
+        
+        <div class="discount-input-row">
+          <input type="number" id="discount-input" placeholder="Discount ₹" min="0" step="0.01">
+          <button class="btn btn-sm btn-secondary" onclick="Billing.applyDiscount()">Apply</button>
+        </div>
+        
+        <div class="summary-row">
+          <span>Discount</span>
+          <strong id="discount-amount" style="color: var(--danger);">- ₹0.00</strong>
+        </div>
+        
+        <div class="summary-row">
+          <span>GST (5%)</span>
+          <strong id="tax-amount">₹0.00</strong>
+        </div>
+        
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="total-amount">₹0.00</span>
+        </div>
+        
+        <button class="btn btn-primary checkout-button" onclick="Billing.proceedToPayment()" id="checkout-btn" disabled>
+          Proceed to Payment
+        </button>
+      </div>
+      
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// BILLING & POS PAGE LOGIC
+// ============================================
+
+const Billing = {
+  menuItems: [],
+  customers: [],
+  cart: [],
+  currentCategory: 'all',
+  discount: 0,
+  taxPercent: 5,
+  
+  async init() {
+    console.log('💳 Initializing Billing page...');
+    
+    // Update time
+    this.updateTime();
+    setInterval(() => this.updateTime(), 1000);
+    
+    // Load data
+    await this.loadMenuItems();
+    await this.loadCustomers();
+    
+    console.log('✅ Billing page loaded');
+  },
+
+  // Update current time
+  updateTime() {
+    const now = new Date();
+    document.getElementById('order-time').textContent = now.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  },
+
+  // Load menu items
+ async loadMenuItems() {
+  try {
+    this.menuItems = await window.api.query(
+      'SELECT * FROM menu_items WHERE is_available = 1 ORDER BY category, name'
+    );
+    
+    this.renderCategories();
+    this.renderMenuItems();
+    
+  } catch (error) {
+    console.error('Error loading menu items:', error);
+    Utils.showNotification('Error loading menu', 'error');
+  }
+},
+
+  // Load customers
+  async loadCustomers() {
+  try {
+    this.customers = await window.api.query('SELECT * FROM customers ORDER BY name');
+    
+    const select = document.getElementById('customer-select');
+    let options = '<option value="">Walk-in Customer</option>';
+    
+    this.customers.forEach(customer => {
+      options += `<option value="${customer.id}">${customer.name} - ${customer.phone}</option>`;
+    });
+    
+    select.innerHTML = options;
+    
+  } catch (error) {
+    console.error('Error loading customers:', error);
+  }
+},
+  // Render category tabs
+  renderCategories() {
+    const categories = ['all', ...new Set(this.menuItems.map(item => item.category))];
+    
+    let html = '';
+    categories.forEach(cat => {
+      const label = cat === 'all' ? 'All Items' : cat.charAt(0).toUpperCase() + cat.slice(1);
+      const activeClass = cat === this.currentCategory ? 'active' : '';
+      
+      html += `
+        <button class="category-chip ${activeClass}" onclick="Billing.filterCategory('${cat}')">
+          ${label}
+        </button>
+      `;
+    });
+    
+    document.getElementById('category-tabs').innerHTML = html;
+  },
+
+  // Filter by category
+  filterCategory(category) {
+    this.currentCategory = category;
+    this.renderCategories();
+    this.renderMenuItems();
+  },
+
+  // Render menu items
+  renderMenuItems() {
+    const filteredItems = this.currentCategory === 'all'
+      ? this.menuItems
+      : this.menuItems.filter(item => item.category === this.currentCategory);
+    
+    let html = '';
+    
+    filteredItems.forEach(item => {
+      const emoji = this.getCategoryEmoji(item.category);
+      const unavailableClass = !item.is_available ? 'unavailable' : '';
+      
+      html += `
+        <button class="menu-item-btn ${unavailableClass}" 
+                onclick="Billing.addToCart(${item.id})"
+                ${!item.is_available ? 'disabled' : ''}>
+          <div class="item-type-dot type-${item.type}"></div>
+          <div class="item-emoji">${emoji}</div>
+          <div class="item-name-text">${item.name}</div>
+          <div class="item-price-text">${Utils.formatCurrency(item.price)}</div>
+        </button>
+      `;
+    });
+    
+    document.getElementById('menu-items-grid').innerHTML = html;
+  },
+
+  // Get category emoji
+  getCategoryEmoji(category) {
+    const emojis = {
+      'starters': '🥗',
+      'main-course': '🍛',
+      'desserts': '🍰',
+      'beverages': '🥤',
+      'chinese': '🥢',
+      'indian': '🍛',
+      'continental': '🍝'
+    };
+    return emojis[category] || '🍴';
+  },
+
+  // Add item to cart
+  addToCart(itemId) {
+    const item = this.menuItems.find(i => i.id === itemId);
+    
+    if (!item) return;
+    
+    // Check if item already in cart
+    const existingItem = this.cart.find(i => i.id === itemId);
+    
+    if (existingItem) {
+      existingItem.quantity++;
+    } else {
+      this.cart.push({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        quantity: 1
+      });
+    }
+    
+    this.renderCart();
+    Utils.showNotification(`${item.name} added to cart`, 'success');
+  },
+
+  // Update item quantity
+  updateQuantity(itemId, change) {
+    const item = this.cart.find(i => i.id === itemId);
+    
+    if (!item) return;
+    
+    item.quantity += change;
+    
+    if (item.quantity <= 0) {
+      this.removeFromCart(itemId);
+    } else {
+      this.renderCart();
+    }
+  },
+
+  // Remove item from cart
+  removeFromCart(itemId) {
+    this.cart = this.cart.filter(i => i.id !== itemId);
+    this.renderCart();
+    Utils.showNotification('Item removed from cart', 'info');
+  },
+
+  // Render cart
+  renderCart() {
+    const cartList = document.getElementById('cart-items-list');
+    
+    if (this.cart.length === 0) {
+      cartList.innerHTML = `
+        <div class="cart-empty">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+          <h3>Cart is Empty</h3>
+          <p>Add items from the menu to start</p>
+        </div>
+      `;
+      
+      document.getElementById('checkout-btn').disabled = true;
+      this.updateSummary();
+      return;
+    }
+    
+    let html = '';
+    
+    this.cart.forEach(item => {
+      const subtotal = item.price * item.quantity;
+      
+      html += `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">${Utils.formatCurrency(item.price)} × ${item.quantity} = ${Utils.formatCurrency(subtotal)}</div>
+          </div>
+          <div class="cart-item-controls">
+            <button class="qty-btn" onclick="Billing.updateQuantity(${item.id}, -1)">−</button>
+            <span class="qty-display">${item.quantity}</span>
+            <button class="qty-btn" onclick="Billing.updateQuantity(${item.id}, 1)">+</button>
+            <button class="remove-item-btn" onclick="Billing.removeFromCart(${item.id})">×</button>
+          </div>
+        </div>
+      `;
+    });
+    
+    cartList.innerHTML = html;
+    document.getElementById('checkout-btn').disabled = false;
+    
+    // Update items count
+    const totalItems = this.cart.reduce((sum, item) => sum + item.quantity, 0);
+    document.getElementById('items-count').textContent = `${totalItems} item${totalItems !== 1 ? 's' : ''}`;
+    
+    this.updateSummary();
+  },
+
+  // Apply discount
+  applyDiscount() {
+    const discountInput = document.getElementById('discount-input');
+    this.discount = parseFloat(discountInput.value) || 0;
+    this.updateSummary();
+    Utils.showNotification('Discount applied', 'success');
+  },
+
+  // Update summary
+  updateSummary() {
+    const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const discountedSubtotal = subtotal - this.discount;
+    const tax = (discountedSubtotal * this.taxPercent) / 100;
+    const total = discountedSubtotal + tax;
+    
+    document.getElementById('subtotal-amount').textContent = Utils.formatCurrency(subtotal);
+    document.getElementById('discount-amount').textContent = '- ' + Utils.formatCurrency(this.discount);
+    document.getElementById('tax-amount').textContent = Utils.formatCurrency(tax);
+    document.getElementById('total-amount').textContent = Utils.formatCurrency(total);
+  },
+
+  // Clear cart
+  clearCart() {
+    if (this.cart.length === 0) {
+      Utils.showNotification('Cart is already empty', 'info');
+      return;
+    }
+    
+    Utils.showConfirm(
+      'Are you sure you want to clear the cart?',
+      () => {
+        this.cart = [];
+        this.discount = 0;
+        document.getElementById('discount-input').value = '';
+        this.renderCart();
+        Utils.showNotification('Cart cleared', 'success');
+      }
+    );
+  },
+
+  // Proceed to payment
+  proceedToPayment() {
+    if (this.cart.length === 0) {
+      Utils.showNotification('Please add items to cart', 'warning');
+      return;
+    }
+    
+    const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const discountedSubtotal = subtotal - this.discount;
+    const tax = (discountedSubtotal * this.taxPercent) / 100;
+    const total = discountedSubtotal + tax;
+    
+    const modalHTML = `
+      <div class="modal-overlay" id="payment-modal">
+        <div class="modal" style="max-width: 600px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Select Payment Method</h3>
+            <button class="modal-close" onclick="Billing.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            
+            <div style="text-align: center; margin-bottom: var(--spacing-lg);">
+              <h2 style="color: var(--accent-green); margin: 0;">Total Amount</h2>
+              <h1 style="font-size: 48px; margin: 8px 0; color: var(--accent-green);">${Utils.formatCurrency(total)}</h1>
+            </div>
+            
+            <div class="payment-options">
+              <button class="payment-option-btn" onclick="Billing.selectPaymentMethod('cash')" data-method="cash">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                <span>Cash</span>
+              </button>
+              
+              <button class="payment-option-btn" onclick="Billing.selectPaymentMethod('upi')" data-method="upi">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                </svg>
+                <span>UPI / QR</span>
+              </button>
+              
+              <button class="payment-option-btn" onclick="Billing.selectPaymentMethod('card')" data-method="card">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                </svg>
+                <span>Card</span>
+              </button>
+              
+              <button class="payment-option-btn" onclick="Billing.selectPaymentMethod('wallet')" data-method="wallet">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                </svg>
+                <span>Wallet</span>
+              </button>
+            </div>
+            
+            <div id="payment-details-section"></div>
+            
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Billing.closeModal()">Cancel</button>
+            <button class="btn btn-primary" id="confirm-payment-btn" onclick="Billing.confirmPayment()" disabled>
+              Confirm Payment
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Select payment method
+  selectedPaymentMethod: null,
+  
+  selectPaymentMethod(method) {
+    this.selectedPaymentMethod = method;
+    
+    // Update selected button
+    document.querySelectorAll('.payment-option-btn').forEach(btn => {
+      btn.classList.remove('selected');
+      if (btn.getAttribute('data-method') === method) {
+        btn.classList.add('selected');
+      }
+    });
+    
+    const detailsSection = document.getElementById('payment-details-section');
+    const confirmBtn = document.getElementById('confirm-payment-btn');
+    
+    if (method === 'upi') {
+      // Generate UPI QR Code
+      const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      const discountedSubtotal = subtotal - this.discount;
+      const tax = (discountedSubtotal * this.taxPercent) / 100;
+      const total = discountedSubtotal + tax;
+      
+      detailsSection.innerHTML = `
+        <div class="qr-code-container">
+          <h4>Scan QR Code to Pay</h4>
+          <canvas id="payment-qr-code"></canvas>
+          <p style="color: var(--text-muted); font-size: 14px;">Amount: ${Utils.formatCurrency(total)}</p>
+          
+          <div class="transaction-input">
+            <label class="form-label">Transaction ID / UPI Reference</label>
+            <input type="text" id="transaction-id" placeholder="Enter transaction ID after payment">
+          </div>
+        </div>
+      `;
+      
+      // Generate QR code
+      setTimeout(() => {
+        const upiString = `upi://pay?pa=restaurant@upi&pn=MyRestaurant&am=${total.toFixed(2)}&cu=INR&tn=Order Payment`;
+        QRCode.toCanvas(document.getElementById('payment-qr-code'), upiString, {
+          width: 250,
+          margin: 2
+        });
+      }, 100);
+      
+    } else if (method === 'cash') {
+      detailsSection.innerHTML = `
+        <div style="text-align: center; padding: var(--spacing-lg);">
+          <p style="color: var(--text-muted);">Cash payment will be recorded</p>
+        </div>
+      `;
+    } else {
+      detailsSection.innerHTML = `
+        <div class="transaction-input">
+          <label class="form-label">Transaction ID / Reference Number</label>
+          <input type="text" id="transaction-id" placeholder="Enter transaction reference">
+        </div>
+      `;
+    }
+    
+    confirmBtn.disabled = false;
+  },
+
+  // Confirm payment and save order
+  async confirmPayment() {
+  if (!this.selectedPaymentMethod) {
+    Utils.showNotification('Please select a payment method', 'warning');
+    return;
+  }
+  
+  try {
+    // Calculate amounts
+    const subtotal = this.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+    const discountedSubtotal = subtotal - this.discount;
+    
+    // Calculate CGST and SGST
+    const taxInfo = Utils.calculateTax(discountedSubtotal, 5);
+    const cgst = taxInfo.cgst;
+    const sgst = taxInfo.sgst;
+    const total = discountedSubtotal + taxInfo.total;
+    
+    // Get form data
+    const customerId = document.getElementById('customer-select').value || null;
+    const customerName = customerId 
+      ? document.getElementById('customer-select').selectedOptions[0].text.split(' - ')[0]
+      : 'Walk-in Customer';
+    const customerPhone = customerId
+      ? this.customers.find(c => c.id == customerId)?.phone
+      : null;
+    const orderType = document.getElementById('order-type-select').value;
+    const tableNumber = document.getElementById('table-number').value || null;
+    const transactionId = document.getElementById('transaction-id')?.value || null;
+    
+    // Generate order number
+    const orderNumber = await window.api.generateOrderNumber();
+    
+    // Insert order with CGST and SGST
+    const orderResult = await window.api.run(
+      `INSERT INTO orders 
+       (order_number, customer_id, customer_name, customer_phone, order_type, table_number,
+        subtotal, discount, cgst_amount, sgst_amount, total_amount, payment_status, payment_method, 
+        transaction_id, order_status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [orderNumber, customerId, customerName, customerPhone, orderType, tableNumber,
+       subtotal, this.discount, cgst, sgst, total, 'paid', this.selectedPaymentMethod,
+       transactionId, 'pending']
+    );
+    
+    // Get inserted order ID
+    const insertedOrder = await window.api.get(
+      'SELECT id FROM orders WHERE order_number = ?',
+      [orderNumber]
+    );
+    
+    const orderId = insertedOrder.id;
+    
+    // Insert order items
+    for (const item of this.cart) {
+      await window.api.run(
+        `INSERT INTO order_items (order_id, menu_item_id, item_name, quantity, price, subtotal)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [orderId, item.id, item.name, item.quantity, item.price, item.price * item.quantity]
+      );
+    }
+    
+    // Update customer stats if customer selected
+    if (customerId) {
+      await window.api.run(
+        `UPDATE customers 
+         SET total_visits = total_visits + 1,
+             total_spent = total_spent + ?,
+             last_visit = DATE('now')
+         WHERE id = ?`,
+        [total, customerId]
+      );
+    }
+    
+    Utils.showNotification('Order created successfully!', 'success');
+    this.closeModal();
+    await this.loadOrders(); // ✅ ADD THIS
+    
+    // Clear cart
+    this.cart = [];
+    this.discount = 0;
+    document.getElementById('discount-input').value = '';
+    document.getElementById('table-number').value = '';
+    this.renderCart();
+    
+    // Ask if want to print bill
+    Utils.showConfirm(
+      'Order created successfully! Do you want to print the bill?',
+      () => {
+        this.printBill(orderId);
+      }
+    );
+    
+  } catch (error) {
+    console.error('Error creating order:', error);
+    Utils.showNotification('Error creating order: ' + error.message, 'error');
+  }
+},
+  // Print bill
+  async printBill(orderId) {
+  try {
+    const order = await window.api.get('SELECT * FROM orders WHERE id = ?', [orderId]);
+    const items = await window.api.query('SELECT * FROM order_items WHERE order_id = ?', [orderId]);
+    
+    let billContent = `
+      <div style="font-family: monospace; padding: 20px; max-width: 400px; margin: auto;">
+        <h2 style="text-align: center; margin: 0;">MY RESTAURANT</h2>
+        <p style="text-align: center; font-size: 12px;">Address Line 1, City, State</p>
+        <p style="text-align: center; font-size: 12px;">Ph: +91-XXXXXXXXXX | GST: XXXXX</p>
+        <hr>
+        <p><strong>Bill No:</strong> ${order.order_number}</p>
+        <p><strong>Date:</strong> ${Utils.formatDateTime(order.order_date)}</p>
+        <p><strong>Customer:</strong> ${order.customer_name}</p>
+        ${order.table_number ? `<p><strong>Table:</strong> ${order.table_number}</p>` : ''}
+        <hr>
+        <table style="width: 100%; font-size: 14px;">
+          <thead>
+            <tr>
+              <th align="left">Item</th>
+              <th align="center">Qty</th>
+              <th align="right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+    
+    items.forEach(item => {
+      billContent += `
+        <tr>
+          <td>${item.item_name}</td>
+          <td align="center">${item.quantity}</td>
+          <td align="right">${Utils.formatCurrency(item.subtotal)}</td>
+        </tr>
+      `;
+    });
+    
+    billContent += `
+          </tbody>
+        </table>
+        <hr>
+        <table style="width: 100%; font-size: 14px;">
+          <tr>
+            <td>Subtotal:</td>
+            <td align="right"><strong>${Utils.formatCurrency(order.subtotal)}</strong></td>
+          </tr>
+          ${order.discount > 0 ? `
+          <tr>
+            <td>Discount:</td>
+            <td align="right"><strong>- ${Utils.formatCurrency(order.discount)}</strong></td>
+          </tr>
+          ` : ''}
+          <tr>
+            <td>CGST (2.5%):</td>
+            <td align="right"><strong>${Utils.formatCurrency(order.cgst_amount)}</strong></td>
+          </tr>
+          <tr>
+            <td>SGST (2.5%):</td>
+            <td align="right"><strong>${Utils.formatCurrency(order.sgst_amount)}</strong></td>
+          </tr>
+          <tr style="font-size: 18px;">
+            <td><strong>TOTAL:</strong></td>
+            <td align="right"><strong>${Utils.formatCurrency(order.total_amount)}</strong></td>
+          </tr>
+        </table>
+        <hr>
+        <p style="text-align: center; font-size: 12px;">Payment: ${order.payment_method.toUpperCase()}</p>
+        <p style="text-align: center; font-size: 12px; margin-top: 20px;">Thank you! Visit again!</p>
+      </div>
+    `;
+    
+    const printWindow = window.open('', '', 'width=400,height=600');
+    printWindow.document.write(billContent);
+    printWindow.document.close();
+    printWindow.print();
+    
+  } catch (error) {
+    console.error('Error printing bill:', error);
+    Utils.showNotification('Error printing bill', 'error');
+  }
+},
+  // Close modal
+  closeModal() {
+    const modals = document.querySelectorAll('.modal-overlay');
+    modals.forEach(modal => modal.remove());
+    this.selectedPaymentMethod = null;
+  }
+};
+
+// Initialize billing page
+Billing.init();
+</script>
+
+</body>
+</html>

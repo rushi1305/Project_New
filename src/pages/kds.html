@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Kitchen Display System</title>
+</head>
+<body>
+
+<style>
+/* KDS Page Styles */
+.kds-header {
+  background: var(--accent-green);
+  color: white;
+  padding: var(--spacing-lg);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-lg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.kds-time {
+  font-size: 32px;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.kds-stats {
+  display: flex;
+  gap: var(--spacing-xl);
+}
+
+.kds-stat {
+  text-align: center;
+}
+
+.kds-stat-value {
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.kds-stat-label {
+  font-size: var(--font-size-sm);
+  opacity: 0.9;
+}
+
+.kds-filters {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-md);
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+}
+
+.kds-filter-btn {
+  flex: 1;
+  padding: var(--spacing-md);
+  border: 2px solid var(--border-color);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.kds-filter-btn:hover {
+  border-color: var(--accent-green);
+  background: var(--accent-green-light);
+}
+
+.kds-filter-btn.active {
+  background: var(--accent-green);
+  color: white;
+  border-color: var(--accent-green);
+}
+
+.kds-orders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+.kds-order-card {
+  background: var(--bg-primary);
+  border: 3px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  position: relative;
+  transition: all var(--transition-fast);
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kds-order-card.priority-high {
+  border-color: var(--danger);
+  background: var(--danger-light);
+}
+
+.kds-order-card.priority-medium {
+  border-color: var(--warning);
+  background: var(--warning-light);
+}
+
+.kds-order-card.priority-low {
+  border-color: var(--accent-green);
+}
+
+.kds-order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.kds-order-number {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.kds-order-time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.elapsed-time {
+  font-size: 32px;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.elapsed-time.danger {
+  color: var(--danger);
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.elapsed-time.warning {
+  color: var(--warning);
+}
+
+.elapsed-time.normal {
+  color: var(--success);
+}
+
+.time-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.kds-order-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--info-light);
+  color: var(--info);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: var(--spacing-md);
+}
+
+.kds-order-type svg {
+  width: 16px;
+  height: 16px;
+}
+
+.kds-table-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  margin-left: var(--spacing-sm);
+}
+
+.kds-items-list {
+  margin-bottom: var(--spacing-lg);
+}
+
+.kds-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-md);
+}
+
+.kds-item-qty {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-green);
+  min-width: 40px;
+  text-align: center;
+}
+
+.kds-item-name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.kds-item-notes {
+  font-size: var(--font-size-xs);
+  color: var(--danger);
+  background: var(--danger-light);
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.kds-order-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.kds-action-btn {
+  flex: 1;
+  padding: 16px;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.kds-action-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.kds-action-btn.start {
+  background: var(--info);
+  color: white;
+}
+
+.kds-action-btn.start:hover {
+  background: var(--info);
+  opacity: 0.9;
+}
+
+.kds-action-btn.ready {
+  background: var(--success);
+  color: white;
+}
+
+.kds-action-btn.ready:hover {
+  background: var(--success);
+  opacity: 0.9;
+}
+
+.kds-action-btn.recall {
+  background: var(--warning);
+  color: white;
+}
+
+.kds-action-btn.recall:hover {
+  background: var(--warning);
+  opacity: 0.9;
+}
+
+.kds-customer-name {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--spacing-sm);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kds-customer-name svg {
+  width: 16px;
+  height: 16px;
+}
+
+.empty-kds {
+  text-align: center;
+  padding: 100px 20px;
+  color: var(--text-muted);
+}
+
+.empty-kds svg {
+  width: 100px;
+  height: 100px;
+  margin-bottom: var(--spacing-lg);
+}
+
+.empty-kds h2 {
+  margin-bottom: var(--spacing-sm);
+}
+
+.completed-orders-section {
+  margin-top: var(--spacing-xl);
+}
+
+.completed-orders-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+}
+
+.completed-order-card {
+  opacity: 0.7;
+  border-color: var(--text-muted);
+}
+
+.priority-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.priority-high {
+  background: var(--danger);
+  color: white;
+}
+
+.priority-medium {
+  background: var(--warning);
+  color: white;
+}
+
+.priority-low {
+  background: var(--success);
+  color: white;
+}
+
+@media (max-width: 1024px) {
+  .kds-orders-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .kds-orders-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .kds-stats {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+}
+</style>
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- KDS Header -->
+  <div class="kds-header">
+    <div>
+      <h1 style="margin: 0 0 8px 0; font-size: 28px;">Kitchen Display System</h1>
+      <p style="margin: 0; opacity: 0.9;">Live order tracking for kitchen staff</p>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: var(--spacing-xl);">
+      <div class="kds-time" id="kds-current-time">00:00:00</div>
+      <button class="btn" style="background: white; color: var(--accent-green);" onclick="KDS.refreshOrders()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 20px; height: 20px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Bar -->
+  <div class="kds-filters">
+    <button class="kds-filter-btn active" data-filter="all" onclick="KDS.filterOrders('all')">
+      <div style="font-size: 24px; font-weight: 700;" id="stat-all">0</div>
+      <div style="font-size: 12px; opacity: 0.8;">All Orders</div>
+    </button>
+    
+    <button class="kds-filter-btn" data-filter="pending" onclick="KDS.filterOrders('pending')">
+      <div style="font-size: 24px; font-weight: 700; color: var(--warning);" id="stat-pending">0</div>
+      <div style="font-size: 12px; opacity: 0.8;">New Orders</div>
+    </button>
+    
+    <button class="kds-filter-btn" data-filter="preparing" onclick="KDS.filterOrders('preparing')">
+      <div style="font-size: 24px; font-weight: 700; color: var(--info);" id="stat-preparing">0</div>
+      <div style="font-size: 12px; opacity: 0.8;">Preparing</div>
+    </button>
+    
+    <button class="kds-filter-btn" data-filter="ready" onclick="KDS.filterOrders('ready')">
+      <div style="font-size: 24px; font-weight: 700; color: var(--success);" id="stat-ready">0</div>
+      <div style="font-size: 12px; opacity: 0.8;">Ready</div>
+    </button>
+  </div>
+
+  <!-- Active Orders Grid -->
+  <div class="kds-orders-grid" id="kds-orders-grid">
+    <!-- Orders will be loaded here -->
+  </div>
+
+  <!-- Completed Orders Section -->
+  <div class="completed-orders-section" id="completed-section" style="display: none;">
+    <div class="completed-orders-header">
+      <h2 style="margin: 0;">Recently Completed</h2>
+      <button class="btn btn-secondary" onclick="KDS.clearCompleted()">
+        Clear All
+      </button>
+    </div>
+    <div class="kds-orders-grid" id="completed-orders-grid">
+      <!-- Completed orders will be shown here -->
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// KITCHEN DISPLAY SYSTEM LOGIC
+// ============================================
+
+const KDS = {
+  allOrders: [],
+  filteredOrders: [],
+  completedOrders: [],
+  currentFilter: 'all',
+  autoRefreshInterval: null,
+  timeInterval: null,
+  
+  async init() {
+    console.log('🍳 Initializing Kitchen Display System...');
+    
+    // Update time
+    this.updateTime();
+    this.timeInterval = setInterval(() => this.updateTime(), 1000);
+    
+    // Load orders
+    await this.loadOrders();
+    
+    // Auto refresh every 10 seconds
+    this.autoRefreshInterval = setInterval(() => {
+      this.loadOrders(true);
+    }, 10000);
+    
+    console.log('✅ KDS loaded');
+  },
+
+  // Update current time
+  updateTime() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
+    document.getElementById('kds-current-time').textContent = timeStr;
+  },
+
+  // Load orders
+  async loadOrders(silent = false) {
+    try {
+      // Load active orders (not completed or cancelled)
+     this.allOrders = await window.api.query(
+
+        `SELECT * FROM orders 
+         WHERE order_status IN ('pending', 'preparing', 'ready')
+         ORDER BY order_date ASC`
+      );
+      
+      // Load recently completed (last 10)
+     this.completedOrders = await window.api.query(
+
+        `SELECT * FROM orders 
+         WHERE order_status = 'completed'
+         ORDER BY order_date DESC 
+         LIMIT 10`
+      );
+      
+      this.updateStats();
+      this.renderOrders();
+      
+      if (!silent) {
+        // Play sound for new orders (optional)
+        this.checkNewOrders();
+      }
+      
+    } catch (error) {
+      console.error('Error loading orders:', error);
+      if (!silent) {
+        Utils.showNotification('Error loading orders', 'error');
+      }
+    }
+  },
+
+  // Update statistics
+  updateStats() {
+    const all = this.allOrders.length;
+    const pending = this.allOrders.filter(o => o.order_status === 'pending').length;
+    const preparing = this.allOrders.filter(o => o.order_status === 'preparing').length;
+    const ready = this.allOrders.filter(o => o.order_status === 'ready').length;
+    
+    document.getElementById('stat-all').textContent = all;
+    document.getElementById('stat-pending').textContent = pending;
+    document.getElementById('stat-preparing').textContent = preparing;
+    document.getElementById('stat-ready').textContent = ready;
+  },
+
+  // Filter orders
+  filterOrders(filter) {
+    this.currentFilter = filter;
+    
+    // Update active button
+    document.querySelectorAll('.kds-filter-btn').forEach(btn => {
+      btn.classList.remove('active');
+      if (btn.getAttribute('data-filter') === filter) {
+        btn.classList.add('active');
+      }
+    });
+    
+    this.renderOrders();
+  },
+
+  // Calculate elapsed time
+  getElapsedTime(orderDate) {
+    const now = new Date();
+    const orderTime = new Date(orderDate);
+    const diffMs = now - orderTime;
+    const diffMins = Math.floor(diffMs / 60000);
+    
+    const hours = Math.floor(diffMins / 60);
+    const mins = diffMins % 60;
+    const secs = Math.floor((diffMs % 60000) / 1000);
+    
+    return {
+      minutes: diffMins,
+      formatted: `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`,
+      priority: diffMins > 20 ? 'high' : diffMins > 10 ? 'medium' : 'low',
+      class: diffMins > 20 ? 'danger' : diffMins > 10 ? 'warning' : 'normal'
+    };
+  },
+
+  // Get order type icon
+  getOrderTypeIcon(type) {
+    const icons = {
+      'dine-in': `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                  </svg>`,
+      'takeaway': `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                   </svg>`,
+      'delivery': `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+                   </svg>`
+    };
+    return icons[type] || icons['dine-in'];
+  },
+
+  // Render orders
+  async renderOrders() {
+    const grid = document.getElementById('kds-orders-grid');
+    
+    // Filter orders based on current filter
+    let ordersToShow = this.allOrders;
+    if (this.currentFilter !== 'all') {
+      ordersToShow = this.allOrders.filter(o => o.order_status === this.currentFilter);
+    }
+    
+    if (ordersToShow.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-kds" style="grid-column: 1 / -1;">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+          <h2>No Active Orders</h2>
+          <p>All orders are completed. Kitchen is clear! 🎉</p>
+        </div>
+      `;
+    } else {
+      let html = '';
+      
+      for (const order of ordersToShow) {
+        const elapsed = this.getElapsedTime(order.order_date);
+       const items = await window.api.query('SELECT * FROM order_items WHERE order_id = ?', [order.id]);
+
+        html += `
+          <div class="kds-order-card priority-${elapsed.priority}">
+            <span class="priority-badge priority-${elapsed.priority}">
+              ${elapsed.priority} Priority
+            </span>
+            
+            <div class="kds-order-header">
+              <div class="kds-order-number">#${order.order_number}</div>
+              <div class="kds-order-time">
+                <div class="elapsed-time ${elapsed.class}">${elapsed.formatted}</div>
+                <div class="time-label">Elapsed</div>
+              </div>
+            </div>
+            
+            <div style="margin-bottom: var(--spacing-md);">
+              <span class="kds-order-type">
+                ${this.getOrderTypeIcon(order.order_type)}
+                ${order.order_type}
+              </span>
+              ${order.table_number ? `
+                <span class="kds-table-info">
+                  🪑 Table ${order.table_number}
+                </span>
+              ` : ''}
+            </div>
+            
+            ${order.customer_name ? `
+              <div class="kds-customer-name">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                ${order.customer_name}
+              </div>
+            ` : ''}
+            
+            <div class="kds-items-list">
+              ${items.map(item => `
+                <div class="kds-item">
+                  <div class="kds-item-qty">${item.quantity}×</div>
+                  <div style="flex: 1;">
+                    <div class="kds-item-name">${item.item_name}</div>
+                    ${item.notes ? `<div class="kds-item-notes">⚠️ ${item.notes}</div>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            
+            <div class="kds-order-actions">
+              ${order.order_status === 'pending' ? `
+                <button class="kds-action-btn start" onclick="KDS.updateOrderStatus(${order.id}, 'preparing')">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Start Cooking
+                </button>
+              ` : order.order_status === 'preparing' ? `
+                <button class="kds-action-btn ready" onclick="KDS.updateOrderStatus(${order.id}, 'ready')">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Mark Ready
+                </button>
+                <button class="kds-action-btn recall" onclick="KDS.updateOrderStatus(${order.id}, 'pending')">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                  </svg>
+                  Recall
+                </button>
+              ` : `
+                <button class="kds-action-btn ready" onclick="KDS.updateOrderStatus(${order.id}, 'completed')">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  Complete Order
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }
+      
+      grid.innerHTML = html;
+    }
+    
+    // Render completed orders
+    this.renderCompletedOrders();
+  },
+
+  // Render completed orders
+  renderCompletedOrders() {
+    const section = document.getElementById('completed-section');
+    const grid = document.getElementById('completed-orders-grid');
+    
+    if (this.completedOrders.length === 0) {
+      section.style.display = 'none';
+      return;
+    }
+    
+    section.style.display = 'block';
+    
+    let html = '';
+    
+    this.completedOrders.slice(0, 6).forEach(order => {
+      html += `
+        <div class="kds-order-card completed-order-card">
+          <div class="kds-order-header">
+            <div class="kds-order-number">#${order.order_number}</div>
+            <div style="color: var(--success); font-weight: 600;">✓ COMPLETED</div>
+          </div>
+          
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="kds-order-type">
+              ${this.getOrderTypeIcon(order.order_type)}
+              ${order.order_type}
+            </span>
+            <div style="font-size: 12px; color: var(--text-muted);">
+              ${Utils.formatDateTime(order.order_date)}
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    
+    grid.innerHTML = html;
+  },
+
+  // Update order status
+  async updateOrderStatus(orderId, newStatus) {
+    try {
+    await window.api.run(
+
+        'UPDATE orders SET order_status = ? WHERE id = ?',
+        [newStatus, orderId]
+      );
+      
+      // Play success sound (optional)
+      if (newStatus === 'ready') {
+        Utils.showNotification('Order marked as ready! 🎉', 'success');
+      } else if (newStatus === 'completed') {
+        Utils.showNotification('Order completed! ✓', 'success');
+      }
+      
+      await this.loadOrders(true);
+      
+    } catch (error) {
+      console.error('Error updating order status:', error);
+      Utils.showNotification('Error updating order status', 'error');
+    }
+  },
+
+  // Check for new orders
+  checkNewOrders() {
+    // Could implement sound notification here
+    const newOrders = this.allOrders.filter(o => o.order_status === 'pending');
+    if (newOrders.length > 0) {
+      console.log(`🔔 ${newOrders.length} new order(s) in kitchen`);
+    }
+  },
+
+  // Refresh orders manually
+  async refreshOrders() {
+    await this.loadOrders();
+    Utils.showNotification('Orders refreshed', 'success');
+  },
+
+  // Clear completed orders
+  clearCompleted() {
+    Utils.showConfirm(
+      'Clear all completed orders from display?',
+      async () => {
+        this.completedOrders = [];
+        document.getElementById('completed-section').style.display = 'none';
+        Utils.showNotification('Completed orders cleared', 'success');
+      }
+    );
+  },
+
+  // Cleanup
+  cleanup() {
+    if (this.autoRefreshInterval) {
+      clearInterval(this.autoRefreshInterval);
+    }
+    if (this.timeInterval) {
+      clearInterval(this.timeInterval);
+    }
+  }
+};
+
+// Initialize KDS
+KDS.init();
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', () => {
+  KDS.cleanup();
+});
+</script>
+
+</body>
+</html>

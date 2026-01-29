@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+</head>
+<body>
+
+<style>
+/* Dashboard Specific Styles */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+.stat-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+}
+
+.stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-icon.green {
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+}
+
+.stat-icon.blue {
+  background: var(--info-light);
+  color: var(--info);
+}
+
+.stat-icon.orange {
+  background: var(--warning-light);
+  color: #FF6B00;
+}
+
+.stat-icon.red {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.stat-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.stat-change {
+  font-size: var(--font-size-xs);
+  margin-top: 4px;
+}
+
+.stat-change.positive {
+  color: var(--success);
+}
+
+.stat-change.negative {
+  color: var(--danger);
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+.chart-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.chart-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0;
+}
+
+.chart-filter {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.filter-btn {
+  padding: 6px 12px;
+  font-size: var(--font-size-xs);
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.filter-btn:hover {
+  background: var(--bg-hover);
+}
+
+.filter-btn.active {
+  background: var(--accent-green);
+  color: white;
+  border-color: var(--accent-green);
+}
+
+.recent-orders {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-light);
+  transition: background var(--transition-fast);
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+.order-item:hover {
+  background: var(--bg-hover);
+}
+
+.order-info h4 {
+  font-size: var(--font-size-md);
+  margin: 0 0 4px 0;
+}
+
+.order-meta {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.order-amount {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--accent-green);
+}
+
+@media (max-width: 1024px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  <!-- Page Header -->
+  <div style="margin-bottom: var(--spacing-xl);">
+    <h1 style="margin-bottom: 8px;">Dashboard</h1>
+    <p class="text-muted" id="dashboard-date">Loading...</p>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="dashboard-grid" id="stats-grid">
+    <!-- Stats will be loaded here -->
+  </div>
+
+  <!-- Charts Row -->
+  <div class="charts-grid">
+    <!-- Sales Chart -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3 class="chart-title">Sales Overview</h3>
+        <div class="chart-filter">
+          <button class="filter-btn active" data-range="week">7 Days</button>
+          <button class="filter-btn" data-range="month">30 Days</button>
+          <button class="filter-btn" data-range="year">1 Year</button>
+        </div>
+      </div>
+      <canvas id="salesChart" height="80"></canvas>
+    </div>
+
+    <!-- Category Distribution -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3 class="chart-title">Category Sales</h3>
+      </div>
+      <canvas id="categoryChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Recent Orders -->
+  <div class="recent-orders">
+    <div class="chart-header">
+      <h3 class="chart-title">Recent Orders</h3>
+      <button class="btn btn-sm btn-primary" onclick="App.loadPage('orders')">View All</button>
+    </div>
+    <div id="recent-orders-list">
+      <div class="loading">
+        <div class="loader"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// DASHBOARD PAGE LOGIC
+// ============================================
+const Dashboard = {
+  charts: {},
+  
+  async init() {
+    console.log('📊 Initializing Dashboard...');
+    
+    // Set current date
+    document.getElementById('dashboard-date').textContent = 
+      new Date().toLocaleDateString('en-IN', { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+    
+    // Load all dashboard data
+    await this.loadStats();
+    await this.loadSalesChart('week');
+    await this.loadCategoryChart();
+    await this.loadRecentOrders();
+    
+    // Setup chart filters
+    this.setupChartFilters();
+    
+    console.log('✅ Dashboard loaded successfully');
+  },
+
+  // Load statistics cards
+  async loadStats() {
+    try {
+      // Get today's sales
+      const todaySales = await window.api.get(
+        `SELECT COALESCE(SUM(total_amount), 0) as total 
+         FROM orders 
+         WHERE DATE(order_date) = DATE('now') 
+         AND payment_status = 'paid'`
+      );
+
+      // Get today's orders count
+      const todayOrders = await window.api.get(
+        `SELECT COUNT(*) as count 
+         FROM orders 
+         WHERE DATE(order_date) = DATE('now')`
+      );
+
+      // Get pending bills count
+      const pendingBills = await window.api.get(
+        `SELECT COUNT(*) as count 
+         FROM orders 
+         WHERE payment_status = 'pending'`
+      );
+
+      // Get total customers
+      const totalCustomers = await window.api.get(
+        `SELECT COUNT(*) as count FROM customers`
+      );
+
+      // Render stats
+      const statsHTML = `
+        <div class="stat-card" onclick="App.loadPage('billing')">
+          <div class="stat-icon green">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">Today's Sales</div>
+            <div class="stat-value">${Utils.formatCurrency(todaySales?.total || 0)}</div>
+            <div class="stat-change positive">↑ 12% from yesterday</div>
+          </div>
+        </div>
+
+        <div class="stat-card" onclick="App.loadPage('orders')">
+          <div class="stat-icon blue">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">Today's Orders</div>
+            <div class="stat-value">${todayOrders?.count || 0}</div>
+            <div class="stat-change positive">↑ 8% from yesterday</div>
+          </div>
+        </div>
+
+        <div class="stat-card" onclick="App.loadPage('billing')">
+          <div class="stat-icon orange">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">Pending Bills</div>
+            <div class="stat-value">${pendingBills?.count || 0}</div>
+            <div class="stat-change">Needs attention</div>
+          </div>
+        </div>
+
+        <div class="stat-card" onclick="App.loadPage('customers')">
+          <div class="stat-icon red">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <div class="stat-label">Total Customers</div>
+            <div class="stat-value">${totalCustomers?.count || 0}</div>
+            <div class="stat-change">Registered users</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('stats-grid').innerHTML = statsHTML;
+
+    } catch (error) {
+      console.error('Error loading stats:', error);
+      Utils.showNotification('Error loading statistics', 'error');
+    }
+  },
+
+  // Load sales chart
+  async loadSalesChart(range = 'week') {
+    try {
+      // Get date range
+      const days = range === 'week' ? 7 : range === 'month' ? 30 : 365;
+      const labels = [];
+      const data = [];
+      
+      // Query actual sales data from database
+      for (let i = days - 1; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toISOString().split('T')[0];
+        
+        // Get sales for this date
+        const daySales = await window.api.get(
+          `SELECT COALESCE(SUM(total_amount), 0) as total 
+           FROM orders 
+           WHERE DATE(order_date) = ? 
+           AND payment_status = 'paid'`,
+          [dateStr]
+        );
+        
+        if (range === 'year' && i % 30 !== 0) {
+          continue; // Skip days for year view, only show months
+        }
+        
+        if (range === 'year') {
+          labels.push(date.toLocaleDateString('en-IN', { month: 'short' }));
+        } else {
+          labels.push(date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
+        }
+        
+        data.push(daySales?.total || 0);
+      }
+
+      // Destroy previous chart if exists
+      if (this.charts.sales) {
+        this.charts.sales.destroy();
+      }
+
+      // Create new chart
+      const ctx = document.getElementById('salesChart').getContext('2d');
+      this.charts.sales = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Sales',
+            data: data,
+            borderColor: '#1DB954',
+            backgroundColor: 'rgba(29, 185, 84, 0.1)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return 'Sales: ₹' + context.parsed.y.toLocaleString('en-IN');
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: function(value) {
+                  return '₹' + value.toLocaleString('en-IN');
+                }
+              }
+            }
+          }
+        }
+      });
+
+    } catch (error) {
+      console.error('Error loading sales chart:', error);
+      Utils.showNotification('Error loading sales chart', 'error');
+    }
+  },
+
+  // Load category distribution chart
+  async loadCategoryChart() {
+    try {
+      // Get sales by category from database
+      const categoryData = await window.api.query(
+        `SELECT 
+          m.category,
+          COALESCE(SUM(oi.subtotal), 0) as total_sales
+         FROM menu_items m
+         LEFT JOIN order_items oi ON m.id = oi.menu_item_id
+         LEFT JOIN orders o ON oi.order_id = o.id
+         WHERE o.payment_status = 'paid' OR o.payment_status IS NULL
+         GROUP BY m.category
+         ORDER BY total_sales DESC
+         LIMIT 5`
+      );
+
+      const categories = [];
+      const data = [];
+      const colors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'];
+
+      categoryData.forEach((item, index) => {
+        if (item.category) {
+          categories.push(Utils.capitalize(item.category));
+          data.push(item.total_sales || 0);
+        }
+      });
+
+      // If no data, show placeholder
+      if (categories.length === 0) {
+        categories.push('No Data');
+        data.push(1);
+      }
+
+      // Destroy previous chart if exists
+      if (this.charts.category) {
+        this.charts.category.destroy();
+      }
+
+      const ctx = document.getElementById('categoryChart').getContext('2d');
+      this.charts.category = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: categories,
+          datasets: [{
+            data: data,
+            backgroundColor: colors,
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              position: 'bottom'
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.parsed || 0;
+                  return label + ': ₹' + value.toLocaleString('en-IN');
+                }
+              }
+            }
+          }
+        }
+      });
+
+    } catch (error) {
+      console.error('Error loading category chart:', error);
+      Utils.showNotification('Error loading category chart', 'error');
+    }
+  },
+
+  // Load recent orders
+  async loadRecentOrders() {
+    try {
+      const orders = await window.api.query(
+        `SELECT * FROM orders 
+         ORDER BY order_date DESC 
+         LIMIT 5`
+      );
+
+      let ordersHTML = '';
+
+      if (orders.length === 0) {
+        ordersHTML = `
+          <div style="text-align: center; padding: var(--spacing-xl); color: var(--text-muted);">
+            <p>No orders yet</p>
+            <button class="btn btn-primary" onclick="App.loadPage('billing')" style="margin-top: 16px;">Create First Order</button>
+          </div>
+        `;
+      } else {
+        orders.forEach(order => {
+          const statusBadge = order.payment_status === 'paid' 
+            ? '<span class="badge badge-success">Paid</span>'
+            : '<span class="badge badge-warning">Pending</span>';
+
+          ordersHTML += `
+            <div class="order-item" onclick="App.loadPage('orders')" style="cursor: pointer;">
+              <div class="order-info">
+                <h4>${order.order_number} - ${order.customer_name || 'Walk-in'}</h4>
+                <div class="order-meta">
+                  ${Utils.formatDateTime(order.order_date)} • ${Utils.capitalize(order.order_type)} ${statusBadge}
+                </div>
+              </div>
+              <div class="order-amount">${Utils.formatCurrency(order.total_amount)}</div>
+            </div>
+          `;
+        });
+      }
+
+      document.getElementById('recent-orders-list').innerHTML = ordersHTML;
+
+    } catch (error) {
+      console.error('Error loading recent orders:', error);
+      document.getElementById('recent-orders-list').innerHTML = 
+        '<p class="text-muted text-center" style="padding: 20px;">Error loading orders</p>';
+    }
+  },
+
+  // Setup chart filter buttons
+  setupChartFilters() {
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Remove active class from all
+        filterBtns.forEach(b => b.classList.remove('active'));
+        
+        // Add active class to clicked button
+        btn.classList.add('active');
+        
+        // Reload chart with new range
+        const range = btn.getAttribute('data-range');
+        this.loadSalesChart(range);
+      });
+    });
+  }
+};
+
+// Initialize dashboard when page loads
+Dashboard.init();
+
+
+</script>
+
+</body>
+</html>

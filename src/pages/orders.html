@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Orders</title>
+</head>
+<body>
+
+<style>
+/* Orders Page Styles */
+.orders-container {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: var(--spacing-lg);
+  height: calc(100vh - 200px);
+}
+
+.orders-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.orders-filter-bar {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+}
+
+.filter-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.filter-chip {
+  padding: 8px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.filter-chip:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-green);
+}
+
+.filter-chip.active {
+  background: var(--accent-green);
+  color: white;
+  border-color: var(--accent-green);
+}
+
+.filter-chip .count {
+  background: rgba(255, 255, 255, 0.3);
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.orders-grid {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.order-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.order-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--accent-green);
+}
+
+.order-card.selected {
+  border-color: var(--accent-green);
+  border-width: 2px;
+  background: var(--accent-green-light);
+}
+
+.order-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-md);
+}
+
+.order-number {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.order-time {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.order-status-badge {
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-pending {
+  background: var(--warning-light);
+  color: #856404;
+}
+
+.status-preparing {
+  background: var(--info-light);
+  color: var(--info);
+}
+
+.status-ready {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.status-completed {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+}
+
+.order-customer {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+}
+
+.customer-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: var(--font-size-xs);
+}
+
+.order-type-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+}
+
+.order-type-tag svg {
+  width: 14px;
+  height: 14px;
+}
+
+.order-items-preview {
+  margin: var(--spacing-sm) 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.order-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--border-light);
+}
+
+.order-total {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent-green);
+}
+
+.payment-badge {
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.payment-paid {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.payment-pending {
+  background: var(--warning-light);
+  color: #856404;
+}
+
+/* Order Detail Panel */
+.order-detail-panel {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  overflow-y: auto;
+}
+
+.detail-section {
+  padding-bottom: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.detail-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.detail-section h3 {
+  font-size: var(--font-size-md);
+  margin-bottom: var(--spacing-md);
+  color: var(--text-secondary);
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.detail-row strong {
+  color: var(--text-primary);
+}
+
+.order-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.order-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-sm);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+}
+
+.item-name {
+  flex: 1;
+  font-weight: 500;
+}
+
+.item-qty {
+  color: var(--text-muted);
+  margin: 0 var(--spacing-md);
+}
+
+.item-price {
+  font-weight: 600;
+  color: var(--accent-green);
+}
+
+.billing-summary {
+  background: var(--bg-secondary);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+}
+
+.billing-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+}
+
+.billing-row.total {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  padding-top: var(--spacing-sm);
+  border-top: 2px solid var(--border-color);
+  color: var(--accent-green);
+}
+
+.action-buttons-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.status-change-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-sm);
+}
+
+.empty-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-detail svg {
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--spacing-md);
+}
+
+.quick-action-bar {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  width: 400px;
+  background: var(--accent-green);
+  padding: var(--spacing-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 100;
+}
+
+.quick-action-bar button {
+  width: 100%;
+}
+
+@media (max-width: 1200px) {
+  .orders-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .order-detail-panel {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 100%;
+    height: 100vh;
+    z-index: 1000;
+    transition: right var(--transition-normal);
+  }
+  
+  .order-detail-panel.show {
+    right: 0;
+  }
+}
+</style>
+
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Orders Management</h1>
+      <p class="text-muted">View and manage all restaurant orders</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="Orders.refreshOrders()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Refresh
+      </button>
+      <button class="btn btn-primary" onclick="App.loadPage('billing')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        New Order
+      </button>
+    </div>
+  </div>
+
+  <!-- Orders Container -->
+  <div class="orders-container">
+    
+    <!-- Orders List -->
+    <div class="orders-list-section">
+      
+      <!-- Filter Bar -->
+      <div class="orders-filter-bar">
+        <div class="filter-tabs">
+          <button class="filter-chip active" data-status="all" onclick="Orders.filterByStatus('all')">
+            All Orders
+            <span class="count" id="count-all">0</span>
+          </button>
+          <button class="filter-chip" data-status="pending" onclick="Orders.filterByStatus('pending')">
+            Pending
+            <span class="count" id="count-pending">0</span>
+          </button>
+          <button class="filter-chip" data-status="preparing" onclick="Orders.filterByStatus('preparing')">
+            Preparing
+            <span class="count" id="count-preparing">0</span>
+          </button>
+          <button class="filter-chip" data-status="ready" onclick="Orders.filterByStatus('ready')">
+            Ready
+            <span class="count" id="count-ready">0</span>
+          </button>
+          <button class="filter-chip" data-status="completed" onclick="Orders.filterByStatus('completed')">
+            Completed
+            <span class="count" id="count-completed">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Orders Grid -->
+      <div class="orders-grid" id="orders-grid">
+        <!-- Orders will be loaded here -->
+      </div>
+      
+    </div>
+
+    <!-- Order Detail Panel -->
+    <div class="order-detail-panel" id="order-detail-panel">
+      <div class="empty-detail">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+        <h3>Select an Order</h3>
+        <p>Click on any order to view details</p>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// ORDERS PAGE LOGIC
+// ============================================
+
+const Orders = {
+  allOrders: [],
+  filteredOrders: [],
+  selectedOrder: null,
+  currentFilter: 'all',
+  autoRefreshInterval: null,
+  
+  async init() {
+    console.log('📋 Initializing Orders page...');
+    
+    // Load orders
+    await this.loadOrders();
+    
+    // Auto refresh every 30 seconds
+    this.autoRefreshInterval = setInterval(() => {
+      this.loadOrders(true);
+    }, 30000);
+    
+    console.log('✅ Orders page loaded');
+  },
+
+  // Load all orders
+  async loadOrders(silent = false) {
+    try {
+     this.allOrders = await window.api.query(
+
+        `SELECT * FROM orders 
+         ORDER BY 
+           CASE 
+             WHEN order_status = 'pending' THEN 1
+             WHEN order_status = 'preparing' THEN 2
+             WHEN order_status = 'ready' THEN 3
+             WHEN order_status = 'completed' THEN 4
+           END,
+           order_date DESC`
+      );
+      
+      this.filteredOrders = [...this.allOrders];
+      this.updateCounts();
+      this.renderOrders();
+      
+      if (!silent) {
+        // Select first order if none selected
+        if (!this.selectedOrder && this.filteredOrders.length > 0) {
+          await this.selectOrder(this.filteredOrders[0].id);
+        } else if (this.selectedOrder) {
+          // Refresh selected order details
+          await this.selectOrder(this.selectedOrder.id);
+        }
+      }
+      
+    } catch (error) {
+      console.error('Error loading orders:', error);
+      if (!silent) {
+        Utils.showNotification('Error loading orders', 'error');
+      }
+    }
+  },
+
+  // Update status counts
+  updateCounts() {
+    const counts = {
+      all: this.allOrders.length,
+      pending: this.allOrders.filter(o => o.order_status === 'pending').length,
+      preparing: this.allOrders.filter(o => o.order_status === 'preparing').length,
+      ready: this.allOrders.filter(o => o.order_status === 'ready').length,
+      completed: this.allOrders.filter(o => o.order_status === 'completed').length
+    };
+    
+    Object.keys(counts).forEach(status => {
+      const countEl = document.getElementById(`count-${status}`);
+      if (countEl) {
+        countEl.textContent = counts[status];
+      }
+    });
+  },
+
+  // Filter by status
+  filterByStatus(status) {
+    this.currentFilter = status;
+    
+    // Update active filter chip
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.classList.remove('active');
+      if (chip.getAttribute('data-status') === status) {
+        chip.classList.add('active');
+      }
+    });
+    
+    // Filter orders
+    if (status === 'all') {
+      this.filteredOrders = [...this.allOrders];
+    } else {
+      this.filteredOrders = this.allOrders.filter(o => o.order_status === status);
+    }
+    
+    this.renderOrders();
+  },
+
+  // Render orders list
+  renderOrders() {
+    const grid = document.getElementById('orders-grid');
+    
+    if (this.filteredOrders.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 64px; height: 64px; margin-bottom: 16px; color: var(--text-muted);">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+          <h3>No Orders Found</h3>
+          <p class="text-muted">No orders match the current filter</p>
+        </div>
+      `;
+      return;
+    }
+    
+    let html = '';
+    
+    this.filteredOrders.forEach(order => {
+      const isSelected = this.selectedOrder && this.selectedOrder.id === order.id;
+      const customerInitial = order.customer_name ? order.customer_name.charAt(0).toUpperCase() : 'G';
+      const orderTypeIcon = this.getOrderTypeIcon(order.order_type);
+      
+      html += `
+        <div class="order-card ${isSelected ? 'selected' : ''}" onclick="Orders.selectOrder(${order.id})">
+          <div class="order-card-header">
+            <div>
+              <div class="order-number">${order.order_number}</div>
+              <div class="order-time">${Utils.formatDateTime(order.order_date)}</div>
+            </div>
+            <span class="order-status-badge status-${order.order_status}">
+              ${order.order_status}
+            </span>
+          </div>
+          
+          <div class="order-customer">
+            <div class="customer-icon">${customerInitial}</div>
+            <div>
+              <div style="font-weight: 500;">${order.customer_name || 'Walk-in Customer'}</div>
+              ${order.customer_phone ? `<div style="font-size: 12px; color: var(--text-muted);">${order.customer_phone}</div>` : ''}
+            </div>
+          </div>
+          
+          <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+            <span class="order-type-tag">
+              ${orderTypeIcon}
+              ${order.order_type}
+            </span>
+            ${order.table_number ? `
+              <span class="order-type-tag">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                </svg>
+                Table ${order.table_number}
+              </span>
+            ` : ''}
+          </div>
+          
+          <div class="order-footer">
+            <div class="order-total">${Utils.formatCurrency(order.total_amount)}</div>
+            <span class="payment-badge payment-${order.payment_status}">
+              ${order.payment_status === 'paid' ? '✓ Paid' : '⏳ Pending'}
+            </span>
+          </div>
+        </div>
+      `;
+    });
+    
+    grid.innerHTML = html;
+  },
+
+  // Get order type icon
+  getOrderTypeIcon(type) {
+    const icons = {
+      'dine-in': `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                  </svg>`,
+      'takeaway': `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                   </svg>`,
+      'delivery': `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>
+                   </svg>`
+    };
+    return icons[type] || icons['dine-in'];
+  },
+
+  // Select order and show details
+  async selectOrder(orderId) {
+    try {
+      // Get order details
+     const order = await window.api.get('SELECT * FROM orders WHERE id = ?', [orderId]);
+
+      if (!order) {
+        Utils.showNotification('Order not found', 'error');
+        return;
+      }
+      
+      // Get order items
+     const items = await window.api.query(
+  'SELECT * FROM order_items WHERE order_id = ?',
+  [orderId]
+);
+
+      
+      this.selectedOrder = { ...order, items };
+      
+      // Update UI
+      this.renderOrders(); // To update selected state
+      this.renderOrderDetails();
+      
+    } catch (error) {
+      console.error('Error selecting order:', error);
+      Utils.showNotification('Error loading order details', 'error');
+    }
+  },
+
+  // Render order details panel
+  renderOrderDetails() {
+    const panel = document.getElementById('order-detail-panel');
+    const order = this.selectedOrder;
+    
+    if (!order) {
+      panel.innerHTML = `
+        <div class="empty-detail">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+          </svg>
+          <h3>Select an Order</h3>
+          <p>Click on any order to view details</p>
+        </div>
+      `;
+      return;
+    }
+    
+    // Build items list HTML
+    let itemsHTML = '';
+    order.items.forEach(item => {
+      itemsHTML += `
+        <div class="order-item-row">
+          <span class="item-name">${item.item_name}</span>
+          <span class="item-qty">×${item.quantity}</span>
+          <span class="item-price">${Utils.formatCurrency(item.subtotal)}</span>
+        </div>
+      `;
+    });
+    
+    // Status change buttons based on current status
+    let statusButtons = '';
+    if (order.order_status === 'pending') {
+      statusButtons = `
+        <button class="btn btn-primary" onclick="Orders.updateOrderStatus(${order.id}, 'preparing')">
+          Start Preparing
+        </button>
+      `;
+    } else if (order.order_status === 'preparing') {
+      statusButtons = `
+        <button class="btn btn-primary" onclick="Orders.updateOrderStatus(${order.id}, 'ready')">
+          Mark as Ready
+        </button>
+      `;
+    } else if (order.order_status === 'ready') {
+      statusButtons = `
+        <button class="btn btn-success" onclick="Orders.updateOrderStatus(${order.id}, 'completed')">
+          Complete Order
+        </button>
+      `;
+    }
+    
+    const html = `
+      <div class="detail-section">
+        <h3>Order Information</h3>
+        <div class="detail-row">
+          <span>Order Number</span>
+          <strong>${order.order_number}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Order Date</span>
+          <strong>${Utils.formatDateTime(order.order_date)}</strong>
+        </div>
+        <div class="detail-row">
+          <span>Order Type</span>
+          <strong style="text-transform: capitalize;">${order.order_type}</strong>
+        </div>
+        ${order.table_number ? `
+          <div class="detail-row">
+            <span>Table Number</span>
+            <strong>${order.table_number}</strong>
+          </div>
+        ` : ''}
+        <div class="detail-row">
+          <span>Status</span>
+          <span class="order-status-badge status-${order.order_status}">
+            ${order.order_status}
+          </span>
+        </div>
+      </div>
+      
+      <div class="detail-section">
+        <h3>Customer Details</h3>
+        <div class="detail-row">
+          <span>Name</span>
+          <strong>${order.customer_name || 'Walk-in'}</strong>
+        </div>
+        ${order.customer_phone ? `
+          <div class="detail-row">
+            <span>Phone</span>
+            <strong>${order.customer_phone}</strong>
+          </div>
+        ` : ''}
+        ${order.notes ? `
+          <div class="detail-row">
+            <span>Special Instructions</span>
+            <strong>${order.notes}</strong>
+          </div>
+        ` : ''}
+      </div>
+      
+      <div class="detail-section">
+        <h3>Order Items</h3>
+        <div class="order-items-list">
+          ${itemsHTML}
+        </div>
+      </div>
+      
+      <div class="detail-section">
+        <h3>Billing Summary</h3>
+        <div class="billing-summary">
+          <div class="billing-row">
+            <span>Subtotal</span>
+            <strong>${Utils.formatCurrency(order.subtotal)}</strong>
+          </div>
+          ${order.discount > 0 ? `
+            <div class="billing-row">
+              <span>Discount</span>
+              <strong>- ${Utils.formatCurrency(order.discount)}</strong>
+            </div>
+          ` : ''}
+          <div class="billing-row">
+            <span>Tax (GST)</span>
+            <strong>${Utils.formatCurrency(order.tax_amount)}</strong>
+          </div>
+          <div class="billing-row total">
+            <span>Total Amount</span>
+            <span>${Utils.formatCurrency(order.total_amount)}</span>
+          </div>
+        </div>
+        
+        <div style="margin-top: var(--spacing-md);">
+          <div class="detail-row">
+            <span>Payment Status</span>
+            <span class="payment-badge payment-${order.payment_status}">
+              ${order.payment_status === 'paid' ? '✓ Paid' : '⏳ Pending'}
+            </span>
+          </div>
+          ${order.payment_method ? `
+            <div class="detail-row">
+              <span>Payment Method</span>
+              <strong style="text-transform: uppercase;">${order.payment_method}</strong>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+      
+      <div class="action-buttons-group">
+        ${statusButtons}
+        
+        <div class="status-change-buttons">
+          <button class="btn btn-secondary btn-sm" onclick="Orders.printKOT(${order.id})">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+            </svg>
+            Print KOT
+          </button>
+          
+          <button class="btn btn-secondary btn-sm" onclick="Orders.printBill(${order.id})">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            Print Bill
+          </button>
+        </div>
+        
+        ${order.order_status !== 'completed' ? `
+          <button class="btn btn-danger btn-sm" onclick="Orders.cancelOrder(${order.id})">
+            Cancel Order
+          </button>
+        ` : ''}
+      </div>
+    `;
+    
+    panel.innerHTML = html;
+  },
+
+  // Update order status
+  async updateOrderStatus(orderId, newStatus) {
+    try {
+     await window.api.run(
+
+        'UPDATE orders SET order_status = ? WHERE id = ?',
+        [newStatus, orderId]
+      );
+      
+      Utils.showNotification(`Order status updated to ${newStatus}`, 'success');
+      await this.loadOrders();
+      
+    } catch (error) {
+      console.error('Error updating order status:', error);
+      Utils.showNotification('Error updating order status', 'error');
+    }
+  },
+
+  // Print KOT (Kitchen Order Ticket)
+  async printKOT(orderId) {
+    try {
+    const order = await window.api.get('SELECT * FROM orders WHERE id = ?', [orderId]);
+    const items = await window.api.query('SELECT * FROM order_items WHERE order_id = ?', [orderId]);
+
+      // Create print content
+      let kotContent = `
+        <div style="font-family: monospace; padding: 20px; max-width: 300px;">
+          <h2 style="text-align: center; margin: 0;">KITCHEN ORDER TICKET</h2>
+          <hr>
+          <p><strong>Order No:</strong> ${order.order_number}</p>
+          <p><strong>Date:</strong> ${Utils.formatDateTime(order.order_date)}</p>
+          <p><strong>Type:</strong> ${order.order_type.toUpperCase()}</p>
+          ${order.table_number ? `<p><strong>Table:</strong> ${order.table_number}</p>` : ''}
+          <hr>
+          <h3>Items:</h3>
+      `;
+      
+      items.forEach(item => {
+        kotContent += `<p><strong>${item.quantity}x</strong> ${item.item_name}</p>`;
+        if (item.notes) {
+          kotContent += `<p style="font-size: 12px; margin-left: 20px;">Note: ${item.notes}</p>`;
+        }
+      });
+      
+      kotContent += `<hr><p style="text-align: center;"><strong>PREPARE IMMEDIATELY</strong></p></div>`;
+      
+      // Open print window
+      const printWindow = window.open('', '', 'width=300,height=600');
+      printWindow.document.write(kotContent);
+      printWindow.document.close();
+      printWindow.print();
+      
+      Utils.showNotification('KOT sent to printer', 'success');
+      
+    } catch (error) {
+      console.error('Error printing KOT:', error);
+      Utils.showNotification('Error printing KOT', 'error');
+    }
+  },
+
+  // Print bill
+  async printBill(orderId) {
+    Utils.showNotification('Bill printing feature - Coming in billing page', 'info');
+  },
+
+  // Cancel order
+  cancelOrder(orderId) {
+    Utils.showConfirm(
+      'Are you sure you want to cancel this order?',
+      async () => {
+        try {
+         await window.api.run(
+
+            'UPDATE orders SET order_status = ? WHERE id = ?',
+            ['cancelled', orderId]
+          );
+          
+          Utils.showNotification('Order cancelled successfully', 'success');
+          await this.loadOrders();
+          
+        } catch (error) {
+          console.error('Error cancelling order:', error);
+          Utils.showNotification('Error cancelling order', 'error');
+        }
+      }
+    );
+  },
+
+  // Refresh orders
+  async refreshOrders() {
+    await this.loadOrders();
+    Utils.showNotification('Orders refreshed', 'success');
+  },
+
+  // Cleanup on page leave
+  cleanup() {
+    if (this.autoRefreshInterval) {
+      clearInterval(this.autoRefreshInterval);
+    }
+  }
+};
+
+// Initialize orders page
+Orders.init();
+</script>
+
+</body>
+</html>

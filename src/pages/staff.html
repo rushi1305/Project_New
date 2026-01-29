@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Staff Management</title>
+</head>
+<body>
+
+<style>
+/* Staff Page Styles */
+.staff-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.staff-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+  border-bottom: 2px solid var(--border-light);
+}
+
+.staff-tab-btn {
+  padding: 12px 24px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-bottom: -2px;
+}
+
+.staff-tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.staff-tab-btn.active {
+  color: var(--accent-green);
+  border-bottom-color: var(--accent-green);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.staff-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  transition: all var(--transition-fast);
+  position: relative;
+}
+
+.staff-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+.staff-card-header {
+  display: flex;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.staff-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 700;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.online-indicator {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--success);
+  border: 3px solid var(--bg-primary);
+}
+
+.staff-info {
+  flex: 1;
+}
+
+.staff-name {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  margin: 0 0 4px 0;
+}
+
+.staff-role {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.staff-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.contact-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.contact-item svg {
+  width: 14px;
+  height: 14px;
+}
+
+.staff-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.detail-box {
+  text-align: center;
+}
+
+.detail-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.detail-value {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.staff-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.shift-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--info-light);
+  color: var(--info);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.shift-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.attendance-table-wrapper {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.attendance-header {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.date-selector {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+}
+
+.attendance-table {
+  width: 100%;
+}
+
+.attendance-table th {
+  background: var(--bg-secondary);
+  padding: var(--spacing-md);
+  text-align: left;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.attendance-table td {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.attendance-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-present {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.status-absent {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.status-late {
+  background: var(--warning-light);
+  color: #856404;
+}
+
+.status-leave {
+  background: var(--info-light);
+  color: var(--info);
+}
+
+.time-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+}
+
+.time-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.quick-mark-buttons {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.payroll-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.payroll-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+}
+
+.payroll-card h3 {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--spacing-md);
+  text-transform: uppercase;
+}
+
+.payroll-amount {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--accent-green);
+  margin-bottom: var(--spacing-sm);
+}
+
+.payroll-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .staff-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .staff-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .staff-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .staff-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Staff Management</h1>
+      <p class="text-muted">Manage employees, attendance & payroll</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="Staff.exportStaff()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export
+      </button>
+      <button class="btn btn-primary" onclick="Staff.openAddStaffModal()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        Add Staff
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="staff-stats">
+    <div class="inv-stat-card">
+      <div class="stat-icon-box green">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-total-staff">0</h3>
+        <p>Total Staff</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box blue">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-present-today">0</h3>
+        <p>Present Today</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box orange">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-on-leave">0</h3>
+        <p>On Leave</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box green">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-monthly-payroll">₹0</h3>
+        <p>Monthly Payroll</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="staff-tabs">
+    <button class="staff-tab-btn active" onclick="Staff.switchTab('employees')">
+      👥 Employees
+    </button>
+    <button class="staff-tab-btn" onclick="Staff.switchTab('attendance')">
+      📋 Attendance
+    </button>
+    <button class="staff-tab-btn" onclick="Staff.switchTab('payroll')">
+      💰 Payroll
+    </button>
+  </div>
+
+  <!-- Employees Tab -->
+  <div id="tab-employees" class="tab-content active">
+    <div class="inventory-filters" style="margin-bottom: var(--spacing-lg);">
+      <div class="search-box" style="flex: 1; max-width: 400px;">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="text" id="staff-search" placeholder="Search staff...">
+      </div>
+      
+      <select id="role-filter" onchange="Staff.applyFilters()" style="padding: 8px 12px;">
+        <option value="">All Roles</option>
+        <option value="manager">Manager</option>
+        <option value="chef">Chef</option>
+        <option value="waiter">Waiter</option>
+        <option value="cashier">Cashier</option>
+        <option value="cleaner">Cleaner</option>
+      </select>
+      
+      <select id="status-filter" onchange="Staff.applyFilters()" style="padding: 8px 12px;">
+        <option value="">All Status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+
+    <div class="staff-grid" id="staff-grid">
+      <!-- Staff cards will be loaded here -->
+    </div>
+  </div>
+
+  <!-- Attendance Tab -->
+  <div id="tab-attendance" class="tab-content">
+    <div class="attendance-table-wrapper">
+      <div class="attendance-header">
+        <h3 style="margin: 0;">Daily Attendance</h3>
+        <div class="date-selector">
+          <button class="btn btn-sm btn-secondary" onclick="Staff.changeAttendanceDate(-1)">◀</button>
+          <input type="date" id="attendance-date" onchange="Staff.loadAttendance()" style="padding: 8px 12px;">
+          <button class="btn btn-sm btn-secondary" onclick="Staff.changeAttendanceDate(1)">▶</button>
+          <button class="btn btn-sm btn-primary" onclick="Staff.markAllPresent()">Mark All Present</button>
+        </div>
+      </div>
+
+      <table class="attendance-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Role</th>
+            <th>Shift</th>
+            <th>Check-In</th>
+            <th>Check-Out</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="attendance-tbody">
+          <!-- Attendance records will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Payroll Tab -->
+  <div id="tab-payroll" class="tab-content">
+    <div class="payroll-summary">
+      <div class="payroll-card">
+        <h3>Total Monthly Salary</h3>
+        <div class="payroll-amount" id="payroll-total">₹0</div>
+        <div class="payroll-breakdown">
+          <div class="breakdown-row">
+            <span>Base Salary</span>
+            <strong id="payroll-base">₹0</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Bonuses</span>
+            <strong id="payroll-bonus">₹0</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Deductions</span>
+            <strong id="payroll-deduction">₹0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="payroll-card">
+        <h3>This Month Stats</h3>
+        <div class="payroll-breakdown" style="padding-top: 16px;">
+          <div class="breakdown-row">
+            <span>Working Days</span>
+            <strong id="working-days">0</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Paid Leaves</span>
+            <strong id="paid-leaves">0</strong>
+          </div>
+          <div class="breakdown-row">
+            <span>Overtime Hours</span>
+            <strong id="overtime-hours">0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="attendance-table-wrapper">
+      <div class="attendance-header">
+        <h3 style="margin: 0;">Staff Payroll Details</h3>
+        <button class="btn btn-primary" onclick="Staff.processPayroll()">
+          Process Payroll
+        </button>
+      </div>
+
+      <table class="attendance-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Role</th>
+            <th>Base Salary</th>
+            <th>Days Worked</th>
+            <th>Leaves</th>
+            <th>Overtime</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="payroll-tbody">
+          <!-- Payroll records will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// STAFF MANAGEMENT PAGE LOGIC
+// ============================================
+
+const Staff = {
+  allStaff: [],
+  filteredStaff: [],
+  attendance: [],
+  currentTab: 'employees',
+  attendanceDate: new Date(),
+  
+  async init() {
+    console.log('👥 Initializing Staff page...');
+    
+    // Set attendance date
+    document.getElementById('attendance-date').valueAsDate = this.attendanceDate;
+    
+    // Load staff
+    await this.loadStaff();
+    await this.loadAttendance();
+    
+    // Setup event listeners
+    this.setupEventListeners();
+    
+    console.log('✅ Staff page loaded');
+  },
+
+  // Setup event listeners
+  setupEventListeners() {
+    const searchInput = document.getElementById('staff-search');
+    let searchTimeout;
+    
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        this.applyFilters();
+      }, 300);
+    });
+  },
+
+  // Load staff
+  async loadStaff() {
+    try {
+     this.allStaff = await window.api.query('SELECT * FROM staff ORDER BY name');
+
+      
+      this.filteredStaff = [...this.allStaff];
+      this.updateStats();
+      this.renderStaff();
+      this.renderPayroll();
+      
+    } catch (error) {
+      console.error('Error loading staff:', error);
+      Utils.showNotification('Error loading staff', 'error');
+    }
+  },
+
+  // Load attendance
+  async loadAttendance() {
+  try {
+    const dateStr = this.attendanceDate.toISOString().split('T')[0];
+    
+    this.attendance = await window.api.query(
+      'SELECT * FROM attendance WHERE attendance_date = ?',
+      [dateStr]
+    );
+    
+    this.updateStats();
+    this.renderAttendance();
+    
+  } catch (error) {
+    console.error('Error loading attendance:', error);
+  }
+},
+
+  // Update statistics
+  updateStats() {
+    const total = this.allStaff.length;
+    const dateStr = new Date().toISOString().split('T')[0];
+   const todayAttendance = this.attendance.filter(a => 
+  a.date && a.date.startsWith(dateStr)
+);
+
+    const present = todayAttendance.filter(a => a.status === 'present').length;
+    const onLeave = todayAttendance.filter(a => a.status === 'leave').length;
+    const monthlyPayroll = this.allStaff.reduce((sum, s) => sum + (s.salary || 0), 0);
+    
+    document.getElementById('stat-total-staff').textContent = total;
+    document.getElementById('stat-present-today').textContent = present;
+    document.getElementById('stat-on-leave').textContent = onLeave;
+    document.getElementById('stat-monthly-payroll').textContent = Utils.formatCurrency(monthlyPayroll);
+  },
+
+  // Switch tab
+  switchTab(tab) {
+    this.currentTab = tab;
+    
+    // Update tab buttons
+    document.querySelectorAll('.staff-tab-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Show/hide tab content
+    document.querySelectorAll('.tab-content').forEach(content => {
+      content.classList.remove('active');
+    });
+    document.getElementById(`tab-${tab}`).classList.add('active');
+  },
+
+  // Apply filters
+  applyFilters() {
+    const searchTerm = document.getElementById('staff-search').value.toLowerCase();
+    const roleFilter = document.getElementById('role-filter').value;
+    const statusFilter = document.getElementById('status-filter').value;
+    
+    this.filteredStaff = this.allStaff.filter(staff => {
+      const matchesSearch = !searchTerm || 
+        staff.name.toLowerCase().includes(searchTerm) ||
+        staff.phone?.toLowerCase().includes(searchTerm);
+      
+      const matchesRole = !roleFilter || staff.role === roleFilter;
+      const matchesStatus = !statusFilter || staff.status === statusFilter;
+      
+      return matchesSearch && matchesRole && matchesStatus;
+    });
+    
+    this.renderStaff();
+  },
+
+  // Render staff cards
+  renderStaff() {
+    const grid = document.getElementById('staff-grid');
+    
+    if (this.filteredStaff.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 80px; height: 80px; margin-bottom: 16px; color: var(--text-muted);">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <h3>No Staff Found</h3>
+          <p class="text-muted">Add employees to start managing your team</p>
+          <button class="btn btn-primary" onclick="Staff.openAddStaffModal()" style="margin-top: 16px;">
+            Add First Employee
+          </button>
+        </div>
+      `;
+      return;
+    }
+    
+    let html = '';
+    
+    this.filteredStaff.forEach(staff => {
+      const initial = staff.name.charAt(0).toUpperCase();
+      const isOnline = staff.status === 'active';
+      
+      html += `
+        <div class="staff-card">
+          <div class="staff-card-header">
+            <div class="staff-avatar">
+              ${initial}
+              ${isOnline ? '<div class="online-indicator"></div>' : ''}
+            </div>
+            <div class="staff-info">
+              <h3 class="staff-name">${staff.name}</h3>
+              <span class="staff-role">${staff.role}</span>
+              <div class="staff-contact">
+                ${staff.phone ? `
+                  <div class="contact-item">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                    </svg>
+                    ${staff.phone}
+                  </div>
+                ` : ''}
+                ${staff.email ? `
+                  <div class="contact-item">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    ${staff.email}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+          
+          <div class="staff-details">
+            <div class="detail-box">
+              <div class="detail-label">Salary</div>
+              <div class="detail-value">${Utils.formatCurrency(staff.salary || 0)}</div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-label">Join Date</div>
+             <div class="detail-value">${staff.hire_date ? Utils.formatDate(staff.hire_date) : '-'}</div>
+            <div class="detail-box">
+              <div class="detail-label">Shift</div>
+              <div class="detail-value">${staff.shift || 'Full Time'}</div>
+            </div>
+            <div class="detail-box">
+              <div class="detail-label">Status</div>
+              <div class="detail-value" style="text-transform: capitalize;">${staff.status}</div>
+            </div>
+          </div>
+          
+          <div class="staff-actions">
+            <button class="btn btn-sm btn-success" onclick="Staff.markAttendance(${staff.id}, 'present')">
+              Mark Present
+            </button>
+            <button class="btn btn-sm btn-secondary" onclick="Staff.viewProfile(${staff.id})">
+              View Profile
+            </button>
+            <button class="btn btn-sm btn-secondary" onclick="Staff.editStaff(${staff.id})">
+              Edit
+            </button>
+          </div>
+        </div>
+      `;
+    });
+    
+    grid.innerHTML = html;
+  },
+
+  // Render attendance
+  renderAttendance() {
+    const tbody = document.getElementById('attendance-tbody');
+    
+    if (this.allStaff.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">No staff members</td></tr>';
+      return;
+    }
+    
+    let html = '';
+    
+    this.allStaff.forEach(staff => {
+      const attendanceRecord = this.attendance.find(a => a.staff_id === staff.id);
+      const status = attendanceRecord?.status || 'absent';
+      const checkIn = attendanceRecord?.check_in_time || '-';
+      const checkOut = attendanceRecord?.check_out_time || '-';
+      
+      html += `
+        <tr>
+          <td><strong>${staff.name}</strong></td>
+          <td style="text-transform: capitalize;">${staff.role}</td>
+          <td><span class="shift-badge">${staff.shift || 'Full Time'}</span></td>
+          <td>${checkIn !== '-' ? checkIn.substring(0, 5) : '-'}</td>
+          <td>${checkOut !== '-' ? checkOut.substring(0, 5) : '-'}</td>
+          <td><span class="attendance-status status-${status}">${status}</span></td>
+          <td>
+            <div class="quick-mark-buttons">
+              <button class="btn btn-sm btn-success" onclick="Staff.markAttendance(${staff.id}, 'present')" title="Present">
+                ✓
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="Staff.markAttendance(${staff.id}, 'absent')" title="Absent">
+                ✗
+              </button>
+              <button class="btn btn-sm btn-warning" onclick="Staff.markAttendance(${staff.id}, 'leave')" title="Leave">
+                L
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+    
+    tbody.innerHTML = html;
+  },
+
+  // Render payroll
+  renderPayroll() {
+    const tbody = document.getElementById('payroll-tbody');
+    const totalSalary = this.allStaff.reduce((sum, s) => sum + (s.salary || 0), 0);
+    
+    document.getElementById('payroll-total').textContent = Utils.formatCurrency(totalSalary);
+    document.getElementById('payroll-base').textContent = Utils.formatCurrency(totalSalary);
+    document.getElementById('payroll-bonus').textContent = Utils.formatCurrency(0);
+    document.getElementById('payroll-deduction').textContent = Utils.formatCurrency(0);
+    
+    let html = '';
+    
+    this.allStaff.forEach(staff => {
+      html += `
+        <tr>
+          <td><strong>${staff.name}</strong></td>
+          <td style="text-transform: capitalize;">${staff.role}</td>
+          <td><strong>${Utils.formatCurrency(staff.salary || 0)}</strong></td>
+          <td>26</td>
+          <td>2</td>
+          <td>0</td>
+          <td><strong style="color: var(--accent-green);">${Utils.formatCurrency(staff.salary || 0)}</strong></td>
+          <td><span class="payment-status-badge payment-pending">Pending</span></td>
+        </tr>
+      `;
+    });
+    
+    tbody.innerHTML = html;
+  },
+
+  // Change attendance date
+  changeAttendanceDate(days) {
+    this.attendanceDate.setDate(this.attendanceDate.getDate() + days);
+    document.getElementById('attendance-date').valueAsDate = this.attendanceDate;
+    this.loadAttendance();
+  },
+
+  // Mark attendance
+ async markAttendance(staffId, status) {
+  try {
+    const dateStr = this.attendanceDate.toISOString().split('T')[0];
+    const now = new Date();
+    const timeStr = now.toTimeString().substring(0, 8);
+    
+    const existing = await window.api.get(
+      'SELECT * FROM attendance WHERE staff_id = ? AND attendance_date = ?',
+      [staffId, dateStr]
+    );
+    
+    if (existing) {
+      await window.api.run(
+        'UPDATE attendance SET status = ?, check_in_time = ? WHERE id = ?',
+        [status, timeStr, existing.id]
+      );
+    } else {
+      await window.api.run(
+        'INSERT INTO attendance (staff_id, attendance_date, status, check_in_time) VALUES (?, ?, ?, ?)',
+        [staffId, dateStr, status, timeStr]
+      );
+    }
+    
+    Utils.showNotification('Attendance marked successfully!', 'success');
+    await this.loadAttendance();
+    
+  } catch (error) {
+    console.error('Error marking attendance:', error);
+    Utils.showNotification('Error marking attendance: ' + error.message, 'error');
+  }
+},
+  // Mark all present
+  async markAllPresent() {
+    Utils.showConfirm(
+      'Mark all staff as present for today?',
+      async () => {
+        try {
+          for (const staff of this.allStaff) {
+            await this.markAttendance(staff.id, 'present');
+          }
+          Utils.showNotification('All staff marked present!', 'success');
+        } catch (error) {
+          console.error('Error marking all present:', error);
+          Utils.showNotification('Error marking attendance', 'error');
+        }
+      }
+    );
+  },
+
+  // Open add staff modal
+  openAddStaffModal() {
+    const modalHTML = `
+      <div class="modal-overlay" id="staff-modal">
+        <div class="modal" style="max-width: 600px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Add New Staff</h3>
+            <button class="modal-close" onclick="Staff.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="staff-form" onsubmit="Staff.saveStaff(event)">
+              <div class="modal-body-grid">
+                <div class="form-group">
+                  <label class="form-label">Full Name *</label>
+                  <input type="text" id="staff-name" required placeholder="Enter name">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Role *</label>
+                  <select id="staff-role" required>
+                    <option value="">Select Role</option>
+                    <option value="manager">Manager</option>
+                    <option value="chef">Chef</option>
+                    <option value="waiter">Waiter</option>
+                    <option value="cashier">Cashier</option>
+                    <option value="cleaner">Cleaner</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Phone Number *</label>
+                  <input type="tel" id="staff-phone" required placeholder="10 digit mobile">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" id="staff-email" placeholder="email@example.com">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Salary (₹) *</label>
+                  <input type="number" id="staff-salary" required min="0" placeholder="Monthly salary">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Join Date *</label>
+                  <input type="date" id="staff-join-date" required>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Shift</label>
+                  <select id="staff-shift">
+                    <option value="Full Time">Full Time</option>
+                    <option value="Morning">Morning</option>
+                    <option value="Evening">Evening</option>
+                    <option value="Night">Night</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Status</label>
+                  <select id="staff-status">
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+                
+                <div class="form-group full-width">
+                  <label class="form-label">Address</label>
+                  <textarea id="staff-address" rows="2" placeholder="Full address"></textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Staff.closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="document.getElementById('staff-form').requestSubmit()">
+              Save Staff
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Save staff
+ async saveStaff(event) {
+  event.preventDefault();
+  
+  const staffData = {
+    name: document.getElementById('staff-name').value.trim(),
+    role: document.getElementById('staff-role').value,
+    phone: document.getElementById('staff-phone').value.trim(),
+    email: document.getElementById('staff-email').value.trim() || null,
+    salary: parseFloat(document.getElementById('staff-salary').value),
+    hire_date: document.getElementById('staff-join-date').value,
+    shift: document.getElementById('staff-shift').value,
+    status: document.getElementById('staff-status').value,
+    address: document.getElementById('staff-address').value.trim() || null
+  };
+  
+  if (!Utils.validatePhone(staffData.phone)) {
+    Utils.showNotification('Please enter a valid 10-digit phone number', 'error');
+    return;
+  }
+  
+  try {
+    await window.api.run(
+      'INSERT INTO staff (name, role, phone, email, salary, hire_date, shift, status, address) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [staffData.name, staffData.role, staffData.phone, staffData.email, staffData.salary, staffData.hire_date, staffData.shift, staffData.status, staffData.address]
+    );
+    
+    Utils.showNotification('Staff added successfully!', 'success');
+    this.closeModal();
+    await this.loadStaff();
+    
+  } catch (error) {
+    console.error('Error saving staff:', error);
+    Utils.showNotification('Error: ' + error.message, 'error');
+  }
+},
+  // View profile
+  viewProfile(staffId) {
+    Utils.showNotification('Staff profile view - coming soon', 'info');
+  },
+
+  // Edit staff
+  editStaff(staffId) {
+    Utils.showNotification('Edit feature - coming soon', 'info');
+  },
+
+  // Process payroll
+  processPayroll() {
+    Utils.showNotification('Payroll processing - coming soon', 'info');
+  },
+
+  // Export staff
+  exportStaff() {
+    if (this.allStaff.length === 0) {
+      Utils.showNotification('No staff to export', 'warning');
+      return;
+    }
+    
+    const exportData = this.allStaff.map(staff => ({
+      Name: staff.name,
+      Role: staff.role,
+      Phone: staff.phone,
+      Email: staff.email || '-',
+      Salary: staff.salary,
+      'Join Date': staff.join_date,
+      Shift: staff.shift || 'Full Time',
+      Status: staff.status,
+      Address: staff.address || '-'
+    }));
+    
+    Utils.exportToCSV(exportData, 'staff');
+  },
+
+  // Close modal
+  closeModal() {
+    const modals = document.querySelectorAll('.modal-overlay');
+    modals.forEach(modal => modal.remove());
+  }
+};
+
+// Initialize staff page
+Staff.init();
+</script>
+
+</body>
+</html>

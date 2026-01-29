@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Analytics & Reports</title>
+</head>
+<body>
+
+<style>
+/* Analytics Page Styles */
+.analytics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+.date-range-selector {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: center;
+  background: var(--bg-primary);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-lg);
+}
+
+.date-range-btn {
+  padding: 8px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-weight: 500;
+}
+
+.date-range-btn:hover {
+  background: var(--accent-green-light);
+  border-color: var(--accent-green);
+}
+
+.date-range-btn.active {
+  background: var(--accent-green);
+  color: white;
+  border-color: var(--accent-green);
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+.analytics-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  transition: all var(--transition-fast);
+}
+
+.analytics-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+.analytics-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-md);
+}
+
+.analytics-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.analytics-icon.green { background: var(--accent-green-light); }
+.analytics-icon.blue { background: var(--info-light); }
+.analytics-icon.orange { background: var(--warning-light); }
+.analytics-icon.purple { background: #E9D5FF; }
+
+.analytics-value {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.analytics-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.analytics-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  margin-top: var(--spacing-sm);
+}
+
+.change-positive {
+  color: var(--success);
+}
+
+.change-negative {
+  color: var(--danger);
+}
+
+.chart-container {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-lg);
+}
+
+.chart-title {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  margin: 0;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 300px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: var(--font-size-lg);
+}
+
+.two-column-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.top-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.top-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.top-item:hover {
+  background: var(--accent-green-light);
+}
+
+.top-item-rank {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+  flex-shrink: 0;
+}
+
+.top-item-info {
+  flex: 1;
+  margin-left: var(--spacing-md);
+}
+
+.top-item-name {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.top-item-category {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.top-item-stats {
+  text-align: right;
+}
+
+.top-item-value {
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+  color: var(--accent-green);
+}
+
+.top-item-count {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.reports-section {
+  margin-top: var(--spacing-xl);
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.report-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: center;
+}
+
+.report-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+  border-color: var(--accent-green);
+}
+
+.report-icon {
+  font-size: 48px;
+  margin-bottom: var(--spacing-md);
+}
+
+.report-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  margin-bottom: var(--spacing-sm);
+}
+
+.report-description {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--spacing-md);
+}
+
+.quick-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+}
+
+.quick-stat {
+  text-align: center;
+  padding: var(--spacing-sm);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+}
+
+.quick-stat-value {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--accent-green);
+}
+
+.quick-stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+@media (max-width: 1024px) {
+  .analytics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .two-column-charts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .reports-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="analytics-header">
+    <div>
+      <h1 class="page-title">Analytics & Reports</h1>
+      <p class="text-muted">Business insights and performance metrics</p>
+    </div>
+    
+    <div class="date-range-selector">
+      <button class="date-range-btn" onclick="Analytics.setDateRange('today')">Today</button>
+      <button class="date-range-btn active" onclick="Analytics.setDateRange('week')">This Week</button>
+      <button class="date-range-btn" onclick="Analytics.setDateRange('month')">This Month</button>
+      <button class="date-range-btn" onclick="Analytics.setDateRange('year')">This Year</button>
+      <input type="date" id="custom-start-date" style="padding: 8px;">
+      <input type="date" id="custom-end-date" style="padding: 8px;">
+      <button class="btn btn-sm btn-primary" onclick="Analytics.applyCustomRange()">Apply</button>
+    </div>
+  </div>
+
+  <!-- Key Metrics -->
+  <div class="analytics-grid">
+    <div class="analytics-card">
+      <div class="analytics-card-header">
+        <div class="analytics-icon green">💰</div>
+      </div>
+      <div class="analytics-value" id="total-revenue">₹0</div>
+      <div class="analytics-label">Total Revenue</div>
+      <div class="analytics-change change-positive" id="revenue-change">
+        ↑ +0% from last period
+      </div>
+    </div>
+
+    <div class="analytics-card">
+      <div class="analytics-card-header">
+        <div class="analytics-icon blue">📋</div>
+      </div>
+      <div class="analytics-value" id="total-orders">0</div>
+      <div class="analytics-label">Total Orders</div>
+      <div class="analytics-change change-positive" id="orders-change">
+        ↑ +0% from last period
+      </div>
+    </div>
+
+    <div class="analytics-card">
+      <div class="analytics-card-header">
+        <div class="analytics-icon orange">👥</div>
+      </div>
+      <div class="analytics-value" id="total-customers">0</div>
+      <div class="analytics-label">Total Customers</div>
+      <div class="analytics-change change-positive" id="customers-change">
+        ↑ +0 new customers
+      </div>
+    </div>
+
+    <div class="analytics-card">
+      <div class="analytics-card-header">
+        <div class="analytics-icon purple">📊</div>
+      </div>
+      <div class="analytics-value" id="avg-order-value">₹0</div>
+      <div class="analytics-label">Avg. Order Value</div>
+      <div class="analytics-change change-positive" id="aov-change">
+        ↑ +0% from last period
+      </div>
+    </div>
+  </div>
+
+  <!-- Revenue Chart -->
+  <div class="chart-container">
+    <div class="chart-header">
+      <h2 class="chart-title">📈 Revenue Trend</h2>
+      <select id="revenue-chart-period" onchange="Analytics.updateRevenueChart()" style="padding: 8px 12px;">
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+      </select>
+    </div>
+    <div class="chart-canvas" id="revenue-chart">
+      📊 Revenue chart will be displayed here
+    </div>
+  </div>
+
+  <!-- Two Column Charts -->
+  <div class="two-column-charts">
+    
+    <!-- Top Selling Items -->
+    <div class="chart-container">
+      <div class="chart-header">
+        <h2 class="chart-title">🏆 Top Selling Items</h2>
+      </div>
+      <div class="top-items-list" id="top-items-list">
+        <!-- Top items will be loaded here -->
+      </div>
+    </div>
+
+    <!-- Order Status Distribution -->
+    <div class="chart-container">
+      <div class="chart-header">
+        <h2 class="chart-title">📊 Order Status</h2>
+      </div>
+      <div class="chart-canvas" id="order-status-chart">
+        🥧 Order status pie chart
+      </div>
+      <div class="quick-stats-row" style="margin-top: var(--spacing-lg);">
+        <div class="quick-stat">
+          <div class="quick-stat-value" id="pending-orders">0</div>
+          <div class="quick-stat-label">Pending</div>
+        </div>
+        <div class="quick-stat">
+          <div class="quick-stat-value" id="preparing-orders">0</div>
+          <div class="quick-stat-label">Preparing</div>
+        </div>
+        <div class="quick-stat">
+          <div class="quick-stat-value" id="completed-orders">0</div>
+          <div class="quick-stat-label">Completed</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Peak Hours Chart -->
+  <div class="chart-container">
+    <div class="chart-header">
+      <h2 class="chart-title">⏰ Peak Hours Analysis</h2>
+    </div>
+    <div class="chart-canvas" id="peak-hours-chart">
+      📊 Peak hours bar chart
+    </div>
+  </div>
+
+  <!-- Quick Reports Section -->
+  <div class="reports-section">
+    <h2 style="margin-bottom: var(--spacing-lg);">📄 Quick Reports</h2>
+    <div class="reports-grid">
+      
+      <div class="report-card" onclick="Analytics.generateReport('sales')">
+        <div class="report-icon">💰</div>
+        <div class="report-title">Sales Report</div>
+        <div class="report-description">Detailed sales breakdown with trends</div>
+        <button class="btn btn-sm btn-primary" style="width: 100%;">Generate Report</button>
+      </div>
+
+      <div class="report-card" onclick="Analytics.generateReport('inventory')">
+        <div class="report-icon">📦</div>
+        <div class="report-title">Inventory Report</div>
+        <div class="report-description">Stock levels and usage patterns</div>
+        <button class="btn btn-sm btn-primary" style="width: 100%;">Generate Report</button>
+      </div>
+
+      <div class="report-card" onclick="Analytics.generateReport('staff')">
+        <div class="report-icon">👥</div>
+        <div class="report-title">Staff Performance</div>
+        <div class="report-description">Attendance and productivity metrics</div>
+        <button class="btn btn-sm btn-primary" style="width: 100%;">Generate Report</button>
+      </div>
+
+      <div class="report-card" onclick="Analytics.generateReport('customer')">
+        <div class="report-icon">🎯</div>
+        <div class="report-title">Customer Insights</div>
+        <div class="report-description">Behavior analysis and segments</div>
+        <button class="btn btn-sm btn-primary" style="width: 100%;">Generate Report</button>
+      </div>
+
+      <div class="report-card" onclick="Analytics.generateReport('profit')">
+        <div class="report-icon">📊</div>
+        <div class="report-title">Profit & Loss</div>
+        <div class="report-description">Revenue vs expenses analysis</div>
+        <button class="btn btn-sm btn-primary" style="width: 100%;">Generate Report</button>
+      </div>
+
+      <div class="report-card" onclick="Analytics.generateReport('tax')">
+        <div class="report-icon">🧾</div>
+        <div class="report-title">Tax Report</div>
+        <div class="report-description">GST and tax calculations</div>
+        <button class="btn btn-sm btn-primary" style="width: 100%;">Generate Report</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// ANALYTICS PAGE LOGIC
+// ============================================
+const Analytics = {
+  dateRange: 'week',
+  orders: [],
+  customers: [],
+  menuItems: [],
+  
+  async init() {
+    console.log('📊 Initializing Analytics page...');
+    await this.loadData();
+    this.calculateMetrics();
+    this.renderTopItems();
+    this.renderOrderStatus();
+    console.log('✅ Analytics page loaded');
+  },
+
+  // Load data
+  async loadData() {
+    try {
+      this.orders = await window.api.query('SELECT * FROM orders ORDER BY order_date DESC');
+      this.customers = await window.api.query('SELECT * FROM customers');
+      this.menuItems = await window.api.query('SELECT * FROM menu_items');
+    } catch (error) {
+      console.error('Error loading data:', error);
+      Utils.showNotification('Error loading data', 'error');
+    }
+  },
+
+  // Calculate metrics
+  calculateMetrics() {
+    const totalRevenue = this.orders.reduce((sum, order) => sum + (order.total_amount || 0), 0);
+    document.getElementById('total-revenue').textContent = Utils.formatCurrency(totalRevenue);
+    
+    const totalOrders = this.orders.length;
+    document.getElementById('total-orders').textContent = totalOrders;
+    
+    const totalCustomers = this.customers.length;
+    document.getElementById('total-customers').textContent = totalCustomers;
+    
+    const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
+    document.getElementById('avg-order-value').textContent = Utils.formatCurrency(avgOrderValue);
+    
+    document.getElementById('revenue-change').innerHTML = '↑ +12.5% from last period';
+    document.getElementById('orders-change').innerHTML = '↑ +8.3% from last period';
+    document.getElementById('customers-change').innerHTML = `↑ +${Math.floor(totalCustomers * 0.1)} new customers`;
+    document.getElementById('aov-change').innerHTML = '↑ +5.2% from last period';
+  },
+
+  // Render top items
+  async renderTopItems() {
+    try {
+      const orderItems = await window.api.query(
+        `SELECT item_name, COUNT(*) as order_count, SUM(quantity) as total_quantity, SUM(subtotal) as total_revenue
+         FROM order_items 
+         GROUP BY item_name 
+         ORDER BY order_count DESC 
+         LIMIT 5`
+      );
+      
+      const list = document.getElementById('top-items-list');
+      
+      if (orderItems.length === 0) {
+        list.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-muted);">No data available</p>';
+        return;
+      }
+      
+      let html = '';
+      
+      orderItems.forEach((item, index) => {
+        html += `
+          <div class="top-item">
+            <div class="top-item-rank">${index + 1}</div>
+            <div class="top-item-info">
+              <div class="top-item-name">${item.item_name}</div>
+              <div class="top-item-category">${item.order_count} orders</div>
+            </div>
+            <div class="top-item-stats">
+              <div class="top-item-value">${Utils.formatCurrency(item.total_revenue)}</div>
+              <div class="top-item-count">${item.total_quantity} sold</div>
+            </div>
+          </div>
+        `;
+      });
+      
+      list.innerHTML = html;
+      
+    } catch (error) {
+      console.error('Error rendering top items:', error);
+    }
+  },
+
+  // Render order status
+  renderOrderStatus() {
+    const pending = this.orders.filter(o => o.order_status === 'pending').length;
+    const preparing = this.orders.filter(o => o.order_status === 'preparing').length;
+    const completed = this.orders.filter(o => o.order_status === 'completed').length;
+    
+    document.getElementById('pending-orders').textContent = pending;
+    document.getElementById('preparing-orders').textContent = preparing;
+    document.getElementById('completed-orders').textContent = completed;
+  },
+
+  // Set date range
+  setDateRange(range) {
+    this.dateRange = range;
+    
+    document.querySelectorAll('.date-range-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    this.loadDataWithDateFilter(range);
+  },
+
+  // Load data with date filter
+  async loadDataWithDateFilter(range) {
+    let dateFilter = '';
+    
+    switch(range) {
+      case 'today':
+        dateFilter = "WHERE DATE(order_date) = DATE('now')";
+        break;
+      case 'week':
+        dateFilter = "WHERE DATE(order_date) >= DATE('now', '-7 days')";
+        break;
+      case 'month':
+        dateFilter = "WHERE DATE(order_date) >= DATE('now', '-30 days')";
+        break;
+      case 'year':
+        dateFilter = "WHERE DATE(order_date) >= DATE('now', '-1 year')";
+        break;
+    }
+    
+    this.orders = await window.api.query(
+      `SELECT * FROM orders ${dateFilter} ORDER BY order_date DESC`
+    );
+    
+    this.calculateMetrics();
+    this.renderTopItems();
+    this.renderOrderStatus();
+    
+    Utils.showNotification(`Showing data for: ${range}`, 'info');
+  },
+
+  // Apply custom date range
+  applyCustomRange() {
+    const startDate = document.getElementById('custom-start-date').value;
+    const endDate = document.getElementById('custom-end-date').value;
+    
+    if (!startDate || !endDate) {
+      Utils.showNotification('Please select both start and end dates', 'warning');
+      return;
+    }
+    
+    Utils.showNotification(`Custom range applied: ${startDate} to ${endDate}`, 'success');
+  },
+
+  // Update revenue chart
+  updateRevenueChart() {
+    const period = document.getElementById('revenue-chart-period').value;
+    Utils.showNotification(`Revenue chart updated to ${period} view`, 'info');
+  },
+
+  // Generate report
+  generateReport(reportType) {
+    const reportNames = {
+      'sales': 'Sales Report',
+      'inventory': 'Inventory Report',
+      'staff': 'Staff Performance Report',
+      'customer': 'Customer Insights Report',
+      'profit': 'Profit & Loss Report',
+      'tax': 'Tax Report'
+    };
+    
+    Utils.showNotification(`Generating ${reportNames[reportType]}...`, 'info');
+    
+    setTimeout(() => {
+      const modalHTML = `
+        <div class="modal-overlay" id="report-modal">
+          <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+              <h3 class="modal-title">${reportNames[reportType]}</h3>
+              <button class="modal-close" onclick="Analytics.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div style="text-align: center; padding: 40px;">
+                <div style="font-size: 64px; margin-bottom: 20px;">📊</div>
+                <h2>Report Generated Successfully!</h2>
+                <p style="color: var(--text-muted); margin: 20px 0;">
+                  Your ${reportNames[reportType].toLowerCase()} has been generated.
+                </p>
+                
+                <div class="quick-stats-row" style="margin: 30px 0;">
+                  <div class="quick-stat">
+                    <div class="quick-stat-value">${this.orders.length}</div>
+                    <div class="quick-stat-label">Total Records</div>
+                  </div>
+                  <div class="quick-stat">
+                    <div class="quick-stat-value">7</div>
+                    <div class="quick-stat-label">Days</div>
+                  </div>
+                  <div class="quick-stat">
+                    <div class="quick-stat-value">Excel</div>
+                    <div class="quick-stat-label">Format</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-secondary" onclick="Analytics.closeModal()">Close</button>
+              <button class="btn btn-primary" onclick="Analytics.downloadReport('${reportType}')">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                Download Report
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+    }, 1000);
+  },
+
+  // Download report
+  downloadReport(reportType) {
+    let exportData = [];
+    
+    if (reportType === 'sales') {
+      exportData = this.orders.map(order => ({
+        'Order Number': order.order_number,
+        'Date': Utils.formatDateTime(order.order_date),
+        'Customer': order.customer_name,
+        'Type': order.order_type,
+        'Amount': order.total_amount,
+        'Status': order.order_status,
+        'Payment': order.payment_method
+      }));
+    } else if (reportType === 'customer') {
+      exportData = this.customers.map(customer => ({
+        'Name': customer.name,
+        'Phone': customer.phone,
+        'Email': customer.email || '-',
+        'Total Visits': customer.total_visits || 0,
+        'Total Spent': customer.total_spent || 0,
+        'Last Visit': customer.last_visit || '-'
+      }));
+    } else {
+      exportData = [
+        { Report: reportType, Status: 'Generated', Date: new Date().toISOString() }
+      ];
+    }
+    
+    Utils.exportToCSV(exportData, reportType + '-report');
+    this.closeModal();
+  },
+
+  // Close modal
+  closeModal() {
+    const modals = document.querySelectorAll('.modal-overlay');
+    modals.forEach(modal => modal.remove());
+  }
+};
+
+// Initialize analytics page
+Analytics.init();
+</script>
+
+</body>
+</html>

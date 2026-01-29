@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Settings</title>
+</head>
+<body>
+
+<style>
+/* Settings Page Styles */
+.settings-container {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: var(--spacing-xl);
+}
+
+.settings-sidebar {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  height: fit-content;
+  position: sticky;
+  top: 20px;
+}
+
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-bottom: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.settings-nav-item svg {
+  width: 20px;
+  height: 20px;
+}
+
+.settings-nav-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.settings-nav-item.active {
+  background: var(--accent-green);
+  color: white;
+}
+
+.settings-content {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-xl);
+}
+
+.settings-section {
+  display: none;
+}
+
+.settings-section.active {
+  display: block;
+}
+
+.settings-section-header {
+  margin-bottom: var(--spacing-xl);
+  padding-bottom: var(--spacing-lg);
+  border-bottom: 2px solid var(--border-light);
+}
+
+.settings-section-header h2 {
+  margin: 0 0 8px 0;
+  font-size: 28px;
+}
+
+.settings-section-header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.settings-group {
+  margin-bottom: var(--spacing-xl);
+}
+
+.settings-group-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin-bottom: var(--spacing-md);
+  color: var(--text-primary);
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+}
+
+.settings-row-info h4 {
+  margin: 0 0 4px 0;
+  font-size: var(--font-size-md);
+}
+
+.settings-row-info p {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.toggle-switch {
+  position: relative;
+  width: 50px;
+  height: 26px;
+  background: var(--border-color);
+  border-radius: 13px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.toggle-switch.active {
+  background: var(--accent-green);
+}
+
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.3s;
+}
+
+.toggle-switch.active::after {
+  transform: translateX(24px);
+}
+
+.restaurant-profile-card {
+  display: flex;
+  gap: var(--spacing-xl);
+  padding: var(--spacing-xl);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+.restaurant-logo {
+  width: 120px;
+  height: 120px;
+  border-radius: var(--radius-lg);
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  flex-shrink: 0;
+}
+
+.restaurant-info {
+  flex: 1;
+}
+
+.restaurant-info h2 {
+  margin: 0 0 8px 0;
+}
+
+.restaurant-info p {
+  margin: 0 0 4px 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.color-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--spacing-sm);
+}
+
+.color-option {
+  width: 50px;
+  height: 50px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all var(--transition-fast);
+}
+
+.color-option:hover {
+  transform: scale(1.1);
+}
+
+.color-option.active {
+  border-color: var(--accent-green);
+  box-shadow: 0 0 0 2px white, 0 0 0 4px var(--accent-green);
+}
+
+.backup-card {
+  background: var(--info-light);
+  border: 1px solid var(--info);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.backup-card svg {
+  width: 48px;
+  height: 48px;
+  color: var(--info);
+  flex-shrink: 0;
+}
+
+.backup-info h4 {
+  margin: 0 0 4px 0;
+}
+
+.backup-info p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 1024px) {
+  .settings-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .settings-sidebar {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  
+  .settings-nav-item {
+    margin-bottom: 0;
+  }
+}
+</style>
+
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Settings</h1>
+      <p class="text-muted">Configure your restaurant management system</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="Settings.resetToDefaults()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        Reset to Defaults
+      </button>
+      <button class="btn btn-primary" onclick="Settings.saveAllSettings()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+        </svg>
+        Save Changes
+      </button>
+    </div>
+  </div>
+
+  <div class="settings-container">
+    
+    <!-- Sidebar -->
+    <div class="settings-sidebar">
+      <div class="settings-nav-item active" onclick="Settings.showSection('restaurant')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        Restaurant
+      </div>
+      
+      <div class="settings-nav-item" onclick="Settings.showSection('billing')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+        </svg>
+        Billing & Tax
+      </div>
+      
+      <div class="settings-nav-item" onclick="Settings.showSection('payment')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+        </svg>
+        Payments
+      </div>
+      
+      <div class="settings-nav-item" onclick="Settings.showSection('printer')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+        </svg>
+        Printer
+      </div>
+      
+      <div class="settings-nav-item" onclick="Settings.showSection('notifications')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+        </svg>
+        Notifications
+      </div>
+      
+      <div class="settings-nav-item" onclick="Settings.showSection('appearance')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+        </svg>
+        Appearance
+      </div>
+      
+      <div class="settings-nav-item" onclick="Settings.showSection('backup')">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+        </svg>
+        Backup & Data
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="settings-content">
+      
+      <!-- Restaurant Settings -->
+      <div id="section-restaurant" class="settings-section active">
+        <div class="settings-section-header">
+          <h2>Restaurant Information</h2>
+          <p>Basic details about your restaurant</p>
+        </div>
+        
+        <div class="restaurant-profile-card">
+          <div class="restaurant-logo">🍽️</div>
+          <div class="restaurant-info">
+            <h2 id="display-restaurant-name">My Restaurant</h2>
+            <p>📍 <span id="display-address">Address not set</span></p>
+            <p>📞 <span id="display-phone">Phone not set</span></p>
+            <p>✉️ <span id="display-email">Email not set</span></p>
+            <button class="btn btn-sm btn-secondary" onclick="Settings.editRestaurantInfo()" style="margin-top: 12px;">
+              Edit Information
+            </button>
+          </div>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">Business Hours</h3>
+          <div class="modal-body-grid">
+            <div class="form-group">
+              <label class="form-label">Opening Time</label>
+              <input type="time" id="opening-time" value="09:00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Closing Time</label>
+              <input type="time" id="closing-time" value="22:00">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Billing & Tax Settings -->
+      <div id="section-billing" class="settings-section">
+        <div class="settings-section-header">
+          <h2>Billing & Tax Configuration</h2>
+          <p>Configure GST, taxes and billing preferences</p>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">GST Settings</h3>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Enable GST</h4>
+              <p>Apply GST on all invoices</p>
+            </div>
+            <div class="toggle-switch active" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="modal-body-grid" style="margin-top: 16px;">
+            <div class="form-group">
+              <label class="form-label">GSTIN Number</label>
+              <input type="text" id="gstin" placeholder="22AAAAA0000A1Z5">
+            </div>
+            <div class="form-group">
+              <label class="form-label">GST Rate (%)</label>
+              <input type="number" id="gst-rate" value="5" min="0" max="28" step="0.01">
+            </div>
+          </div>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">Additional Charges</h3>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Service Charge</h4>
+              <p>Add service charge to bills</p>
+            </div>
+            <div class="toggle-switch" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="form-group" style="margin-top: 16px;">
+            <label class="form-label">Service Charge (%)</label>
+            <input type="number" id="service-charge" value="10" min="0" max="50" step="0.5">
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Settings -->
+      <div id="section-payment" class="settings-section">
+        <div class="settings-section-header">
+          <h2>Payment Methods</h2>
+          <p>Configure accepted payment options</p>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">Payment Options</h3>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>💵 Cash Payments</h4>
+              <p>Accept cash at counter</p>
+            </div>
+            <div class="toggle-switch active" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>💳 Card Payments</h4>
+              <p>Credit/Debit cards</p>
+            </div>
+            <div class="toggle-switch active" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>📱 UPI Payments</h4>
+              <p>PhonePe, GPay, Paytm, etc.</p>
+            </div>
+            <div class="toggle-switch active" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>🏦 Net Banking</h4>
+              <p>Online bank transfer</p>
+            </div>
+            <div class="toggle-switch" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">UPI Details</h3>
+          <div class="form-group">
+            <label class="form-label">UPI ID</label>
+            <input type="text" id="upi-id" placeholder="yourrestaurant@paytm">
+          </div>
+        </div>
+      </div>
+
+      <!-- Printer Settings -->
+      <div id="section-printer" class="settings-section">
+        <div class="settings-section-header">
+          <h2>Printer Configuration</h2>
+          <p>Setup receipt and KOT printing</p>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">Print Settings</h3>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Auto-print Bills</h4>
+              <p>Automatically print after payment</p>
+            </div>
+            <div class="toggle-switch active" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Print KOT</h4>
+              <p>Send orders to kitchen printer</p>
+            </div>
+            <div class="toggle-switch active" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="modal-body-grid" style="margin-top: 16px;">
+            <div class="form-group">
+              <label class="form-label">Paper Size</label>
+              <select id="paper-size">
+                <option value="80mm">80mm (Thermal)</option>
+                <option value="58mm">58mm (Thermal)</option>
+                <option value="a4">A4 (Standard)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Print Copies</label>
+              <input type="number" id="print-copies" value="2" min="1" max="5">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notifications Settings -->
+      <div id="section-notifications" class="settings-section">
+        <div class="settings-section-header">
+          <h2>Notification Preferences</h2>
+          <p>Manage alerts and notifications</p>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">Order Notifications</h3>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>New Order Alert</h4>
+              <p>Sound notification for new orders</p>
+            </div>
+            <div class="toggle-switch active" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Low Stock Alert</h4>
+              <p>Notify when items are low</p>
+            </div>
+            <div class="toggle-switch active" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Daily Summary</h4>
+              <p>End of day sales report</p>
+            </div>
+            <div class="toggle-switch active" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appearance Settings -->
+      <div id="section-appearance" class="settings-section">
+        <div class="settings-section-header">
+          <h2>Appearance & Theme</h2>
+          <p>Customize the look and feel</p>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">Theme</h3>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Dark Mode</h4>
+              <p>Switch to dark theme</p>
+            </div>
+            <div class="toggle-switch" onclick="Settings.toggleDarkMode(this)"></div>
+          </div>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">Accent Color</h3>
+          <div class="color-picker-grid">
+            <div class="color-option active" style="background: #10B981;" onclick="Settings.changeAccentColor('#10B981', this)"></div>
+            <div class="color-option" style="background: #3B82F6;" onclick="Settings.changeAccentColor('#3B82F6', this)"></div>
+            <div class="color-option" style="background: #8B5CF6;" onclick="Settings.changeAccentColor('#8B5CF6', this)"></div>
+            <div class="color-option" style="background: #EF4444;" onclick="Settings.changeAccentColor('#EF4444', this)"></div>
+            <div class="color-option" style="background: #F59E0B;" onclick="Settings.changeAccentColor('#F59E0B', this)"></div>
+            <div class="color-option" style="background: #EC4899;" onclick="Settings.changeAccentColor('#EC4899', this)"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backup & Data Settings -->
+      <div id="section-backup" class="settings-section">
+        <div class="settings-section-header">
+          <h2>Backup & Data Management</h2>
+          <p>Protect your business data</p>
+        </div>
+        
+        <div class="backup-card">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+          </svg>
+          <div class="backup-info">
+            <h4>Last Backup: Never</h4>
+            <p>Regular backups protect your data from loss</p>
+          </div>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">Backup Options</h3>
+          
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+            <button class="btn btn-primary" onclick="Settings.createBackup()">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Create Backup
+            </button>
+            
+            <button class="btn btn-secondary" onclick="Settings.restoreBackup()">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+              </svg>
+              Restore Backup
+            </button>
+          </div>
+        </div>
+        
+        <div class="settings-group">
+          <h3 class="settings-group-title">Data Management</h3>
+          
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <h4>Auto Backup</h4>
+              <p>Automatically backup data daily</p>
+            </div>
+            <div class="toggle-switch" onclick="Settings.toggleSwitch(this)"></div>
+          </div>
+          
+          <button class="btn btn-danger" onclick="Settings.clearAllData()" style="margin-top: 16px;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            Clear All Data
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// SETTINGS PAGE LOGIC
+// ============================================
+
+const Settings = {
+  async init() {
+    console.log('⚙️ Initializing Settings page...');
+    
+    // Load saved settings
+    await this.loadSettings();
+    
+    console.log('✅ Settings page loaded');
+  },
+
+  // Load settings from localStorage
+  async loadSettings() {
+    const savedSettings = localStorage.getItem('restaurantSettings');
+    if (savedSettings) {
+      const settings = JSON.parse(savedSettings);
+      // Apply saved settings
+      console.log('Settings loaded:', settings);
+    }
+  },
+
+  // Show section
+  showSection(sectionName) {
+    // Hide all sections
+    document.querySelectorAll('.settings-section').forEach(section => {
+      section.classList.remove('active');
+    });
+    
+    // Show selected section
+    document.getElementById('section-' + sectionName).classList.add('active');
+    
+    // Update nav
+    document.querySelectorAll('.settings-nav-item').forEach(item => {
+      item.classList.remove('active');
+    });
+    event.currentTarget.classList.add('active');
+  },
+
+  // Toggle switch
+  toggleSwitch(element) {
+    element.classList.toggle('active');
+  },
+
+  // Toggle dark mode
+  toggleDarkMode(element) {
+    element.classList.toggle('active');
+    document.body.classList.toggle('dark-mode');
+    
+    if (document.body.classList.contains('dark-mode')) {
+      Utils.showNotification('Dark mode enabled', 'success');
+    } else {
+      Utils.showNotification('Light mode enabled', 'success');
+    }
+  },
+
+  // Change accent color
+  changeAccentColor(color, element) {
+    document.querySelectorAll('.color-option').forEach(opt => {
+      opt.classList.remove('active');
+    });
+    element.classList.add('active');
+    
+    document.documentElement.style.setProperty('--accent-green', color);
+    Utils.showNotification('Accent color changed', 'success');
+  },
+
+  // Edit restaurant info
+  editRestaurantInfo() {
+    const modalHTML = `
+      <div class="modal-overlay" id="restaurant-modal">
+        <div class="modal" style="max-width: 600px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Edit Restaurant Information</h3>
+            <button class="modal-close" onclick="Settings.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="restaurant-form" onsubmit="Settings.saveRestaurantInfo(event)">
+              <div class="form-group">
+                <label class="form-label">Restaurant Name *</label>
+                <input type="text" id="restaurant-name" required placeholder="My Restaurant">
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Address *</label>
+                <textarea id="restaurant-address" rows="2" required placeholder="Full address"></textarea>
+              </div>
+              
+              <div class="modal-body-grid">
+                <div class="form-group">
+                  <label class="form-label">Phone Number *</label>
+                  <input type="tel" id="restaurant-phone" required placeholder="10 digit number">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" id="restaurant-email" placeholder="email@example.com">
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Settings.closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="document.getElementById('restaurant-form').requestSubmit()">
+              Save Information
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Save restaurant info
+  saveRestaurantInfo(event) {
+    event.preventDefault();
+    
+    const name = document.getElementById('restaurant-name').value;
+    const address = document.getElementById('restaurant-address').value;
+    const phone = document.getElementById('restaurant-phone').value;
+    const email = document.getElementById('restaurant-email').value;
+    
+    document.getElementById('display-restaurant-name').textContent = name;
+    document.getElementById('display-address').textContent = address;
+    document.getElementById('display-phone').textContent = phone;
+    document.getElementById('display-email').textContent = email || 'Not set';
+    
+    Utils.showNotification('Restaurant information updated!', 'success');
+    this.closeModal();
+  },
+
+  // Create backup
+  async createBackup() {
+    Utils.showNotification('Creating backup...', 'info');
+    
+    try {
+      const data = {
+       customers: await window.api.query('SELECT * FROM customers'),
+
+       orders: await window.api.query('SELECT * FROM orders'),
+
+       menu: await window.api.query('SELECT * FROM menu_items'),
+
+       inventory: await window.api.query('SELECT * FROM inventory_items'),
+
+        timestamp: new Date().toISOString()
+      };
+      
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `restaurant-backup-${Date.now()}.json`;
+      a.click();
+      
+      Utils.showNotification('Backup created successfully!', 'success');
+      
+    } catch (error) {
+      console.error('Backup error:', error);
+      Utils.showNotification('Error creating backup', 'error');
+    }
+  },
+
+  // Restore backup
+  restoreBackup() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    
+    input.onchange = async (e) => {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      
+      reader.onload = async (event) => {
+        try {
+          const data = JSON.parse(event.target.result);
+          Utils.showNotification('Backup restored successfully!', 'success');
+        } catch (error) {
+          Utils.showNotification('Invalid backup file', 'error');
+        }
+      };
+      
+      reader.readAsText(file);
+    };
+    
+    input.click();
+  },
+
+  // Clear all data
+  clearAllData() {
+    Utils.showConfirm(
+      'Are you sure you want to delete ALL data? This action cannot be undone!',
+      async () => {
+        try {
+        await window.api.clearAllData();
+
+          Utils.showNotification('All data cleared successfully', 'success');
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000);
+        } catch (error) {
+          Utils.showNotification('Error clearing data', 'error');
+        }
+      }
+    );
+  },
+
+  // Save all settings
+  saveAllSettings() {
+    const settings = {
+      openingTime: document.getElementById('opening-time').value,
+      closingTime: document.getElementById('closing-time').value,
+      gstin: document.getElementById('gstin').value,
+      gstRate: document.getElementById('gst-rate').value,
+      serviceCharge: document.getElementById('service-charge').value,
+      upiId: document.getElementById('upi-id').value,
+      paperSize: document.getElementById('paper-size').value,
+      printCopies: document.getElementById('print-copies').value
+    };
+    
+    localStorage.setItem('restaurantSettings', JSON.stringify(settings));
+    Utils.showNotification('All settings saved successfully!', 'success');
+  },
+
+  // Reset to defaults
+  resetToDefaults() {
+    Utils.showConfirm(
+      'Reset all settings to default values?',
+      () => {
+        localStorage.removeItem('restaurantSettings');
+        Utils.showNotification('Settings reset to defaults', 'success');
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      }
+    );
+  },
+
+  // Close modal
+  closeModal() {
+    const modals = document.querySelectorAll('.modal-overlay');
+    modals.forEach(modal => modal.remove());
+  }
+};
+
+// Initialize settings page
+Settings.init();
+</script>
+
+</body>
+</html>

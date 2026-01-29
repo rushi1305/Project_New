@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Marketing & Promotions</title>
+</head>
+<body>
+
+<style>
+/* Marketing Page Styles */
+.marketing-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.campaign-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-lg);
+  border-bottom: 2px solid var(--border-light);
+}
+
+.campaign-tab-btn {
+  padding: 12px 24px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: var(--font-size-md);
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  margin-bottom: -2px;
+}
+
+.campaign-tab-btn:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.campaign-tab-btn.active {
+  color: var(--accent-green);
+  border-bottom-color: var(--accent-green);
+}
+
+.campaigns-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+.campaign-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  transition: all var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.campaign-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--accent-green);
+}
+
+.campaign-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+.campaign-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-md);
+}
+
+.campaign-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-lg);
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.campaign-info {
+  flex: 1;
+  margin-left: var(--spacing-md);
+}
+
+.campaign-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  margin: 0 0 4px 0;
+}
+
+.campaign-type {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--info-light);
+  color: var(--info);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.campaign-status {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-active {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.status-scheduled {
+  background: var(--warning-light);
+  color: #856404;
+}
+
+.status-completed {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+}
+
+.campaign-description {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-md);
+  line-height: 1.5;
+}
+
+.campaign-dates {
+  display: flex;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.date-box {
+  flex: 1;
+  text-align: center;
+}
+
+.date-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.date-value {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.campaign-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.stat-box-small {
+  text-align: center;
+}
+
+.stat-box-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent-green);
+  margin-bottom: 4px;
+}
+
+.stat-box-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.campaign-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.quick-templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+.template-card {
+  background: var(--bg-primary);
+  border: 2px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: center;
+}
+
+.template-card:hover {
+  border-color: var(--accent-green);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+.template-icon {
+  font-size: 48px;
+  margin-bottom: var(--spacing-md);
+}
+
+.template-title {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  margin-bottom: var(--spacing-sm);
+}
+
+.template-description {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.segment-builder {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.segment-row {
+  display: grid;
+  grid-template-columns: 200px 200px 1fr 50px;
+  gap: var(--spacing-sm);
+  margin-bottom: var(--spacing-sm);
+  align-items: center;
+}
+
+.whatsapp-preview {
+  background: #E5DDD5;
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  max-width: 400px;
+  margin: var(--spacing-lg) auto;
+}
+
+.whatsapp-bubble {
+  background: #DCF8C6;
+  border-radius: 8px;
+  padding: var(--spacing-md);
+  position: relative;
+  margin-bottom: var(--spacing-sm);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.whatsapp-bubble::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  top: 10px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid #DCF8C6;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+
+.whatsapp-time {
+  font-size: 11px;
+  color: #667781;
+  text-align: right;
+  margin-top: 4px;
+}
+
+@media (max-width: 1024px) {
+  .marketing-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .campaigns-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .marketing-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  .campaigns-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<script src="../utils/helpers.js"></script>
+
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Marketing & Promotions</h1>
+      <p class="text-muted">Create campaigns, send offers & engage customers</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="Marketing.sendBulkWhatsApp()">
+        <svg fill="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+        </svg>
+        Bulk WhatsApp
+      </button>
+      <button class="btn btn-primary" onclick="Marketing.openCreateCampaignModal()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        Create Campaign
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="marketing-stats">
+    <div class="inv-stat-card">
+      <div class="stat-icon-box green">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-total-campaigns">0</h3>
+        <p>Total Campaigns</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box blue">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-reached">0</h3>
+        <p>Customers Reached</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box orange">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-response-rate">0%</h3>
+        <p>Response Rate</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box green">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-revenue">₹0</h3>
+        <p>Revenue Generated</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Templates -->
+  <h2 style="margin-bottom: var(--spacing-lg);">🚀 Quick Campaign Templates</h2>
+  <div class="quick-templates">
+    <div class="template-card" onclick="Marketing.useTemplate('discount')">
+      <div class="template-icon">🎉</div>
+      <div class="template-title">Discount Offer</div>
+      <div class="template-description">Percentage or flat discount campaign</div>
+    </div>
+
+    <div class="template-card" onclick="Marketing.useTemplate('birthday')">
+      <div class="template-icon">🎂</div>
+      <div class="template-title">Birthday Wishes</div>
+      <div class="template-description">Automated birthday greetings with offers</div>
+    </div>
+
+    <div class="template-card" onclick="Marketing.useTemplate('loyalty')">
+      <div class="template-icon">⭐</div>
+      <div class="template-title">Loyalty Rewards</div>
+      <div class="template-description">Reward your loyal customers</div>
+    </div>
+
+    <div class="template-card" onclick="Marketing.useTemplate('comeback')">
+      <div class="template-icon">🔙</div>
+      <div class="template-title">Win-Back</div>
+      <div class="template-description">Re-engage inactive customers</div>
+    </div>
+
+    <div class="template-card" onclick="Marketing.useTemplate('new-menu')">
+      <div class="template-icon">🍽️</div>
+      <div class="template-title">New Menu Launch</div>
+      <div class="template-description">Announce new dishes</div>
+    </div>
+
+    <div class="template-card" onclick="Marketing.useTemplate('festive')">
+      <div class="template-icon">🪔</div>
+      <div class="template-title">Festive Special</div>
+      <div class="template-description">Festival promotions</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="campaign-tabs">
+    <button class="campaign-tab-btn active" onclick="Marketing.switchTab('active')">
+      📢 Active Campaigns
+    </button>
+    <button class="campaign-tab-btn" onclick="Marketing.switchTab('scheduled')">
+      📅 Scheduled
+    </button>
+    <button class="campaign-tab-btn" onclick="Marketing.switchTab('completed')">
+      ✓ Completed
+    </button>
+  </div>
+
+  <!-- Campaigns Grid -->
+  <div class="campaigns-grid" id="campaigns-grid">
+    <!-- Campaigns will be loaded here -->
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// MARKETING PAGE LOGIC
+// ============================================
+
+const Marketing = {
+  campaigns: [],
+  currentTab: 'active',
+  
+  async init() {
+    console.log('📢 Initializing Marketing page...');
+    
+    // Load campaigns
+    await this.loadCampaigns();
+    
+    console.log('✅ Marketing page loaded');
+  },
+
+  // Load campaigns
+  async loadCampaigns() {
+    try {
+      // For demo, create sample campaigns
+      this.campaigns = [
+        {
+          id: 1,
+          title: 'Weekend Special - 20% Off',
+          type: 'discount',
+          status: 'active',
+          description: 'Get 20% off on all orders this weekend!',
+          start_date: '2026-01-24',
+          end_date: '2026-01-26',
+          reached: 150,
+          responses: 45,
+          revenue: 25000
+        },
+        {
+          id: 2,
+          title: 'New Menu Launch',
+          type: 'announcement',
+          status: 'scheduled',
+          description: 'Exciting new dishes coming next week!',
+          start_date: '2026-01-28',
+          end_date: '2026-02-28',
+          reached: 0,
+          responses: 0,
+          revenue: 0
+        }
+      ];
+      
+      this.updateStats();
+      this.renderCampaigns();
+      
+    } catch (error) {
+      console.error('Error loading campaigns:', error);
+    }
+  },
+
+  // Update statistics
+  updateStats() {
+    const total = this.campaigns.length;
+    const reached = this.campaigns.reduce((sum, c) => sum + c.reached, 0);
+    const responses = this.campaigns.reduce((sum, c) => sum + c.responses, 0);
+    const responseRate = reached > 0 ? ((responses / reached) * 100).toFixed(1) : 0;
+    const revenue = this.campaigns.reduce((sum, c) => sum + c.revenue, 0);
+    
+    document.getElementById('stat-total-campaigns').textContent = total;
+    document.getElementById('stat-reached').textContent = reached;
+    document.getElementById('stat-response-rate').textContent = responseRate + '%';
+    document.getElementById('stat-revenue').textContent = Utils.formatCurrency(revenue);
+  },
+
+  // Switch tab
+  switchTab(tab) {
+    this.currentTab = tab;
+    
+    // Update tab buttons
+    document.querySelectorAll('.campaign-tab-btn').forEach(btn => {
+      btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    this.renderCampaigns();
+  },
+
+  // Render campaigns
+  renderCampaigns() {
+    const grid = document.getElementById('campaigns-grid');
+    
+    const filteredCampaigns = this.campaigns.filter(c => c.status === this.currentTab);
+    
+    if (filteredCampaigns.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 80px; height: 80px; margin-bottom: 16px; color: var(--text-muted);">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
+          </svg>
+          <h3>No ${this.currentTab.charAt(0).toUpperCase() + this.currentTab.slice(1)} Campaigns</h3>
+          <p class="text-muted">Create your first marketing campaign to engage customers</p>
+          <button class="btn btn-primary" onclick="Marketing.openCreateCampaignModal()" style="margin-top: 16px;">
+            Create Campaign
+          </button>
+        </div>
+      `;
+      return;
+    }
+    
+    let html = '';
+    
+    filteredCampaigns.forEach(campaign => {
+      const icon = this.getCampaignIcon(campaign.type);
+      const responseRate = campaign.reached > 0 
+        ? ((campaign.responses / campaign.reached) * 100).toFixed(1)
+        : 0;
+      
+      html += `
+        <div class="campaign-card">
+          <span class="campaign-status status-${campaign.status}">
+            ${campaign.status}
+          </span>
+          
+          <div class="campaign-header">
+            <div class="campaign-icon">${icon}</div>
+            <div class="campaign-info">
+              <h3 class="campaign-title">${campaign.title}</h3>
+              <span class="campaign-type">${campaign.type}</span>
+            </div>
+          </div>
+          
+          <div class="campaign-description">
+            ${campaign.description}
+          </div>
+          
+          <div class="campaign-dates">
+            <div class="date-box">
+              <div class="date-label">Start Date</div>
+              <div class="date-value">${Utils.formatDate(campaign.start_date)}</div>
+            </div>
+            <div class="date-box">
+              <div class="date-label">End Date</div>
+              <div class="date-value">${Utils.formatDate(campaign.end_date)}</div>
+            </div>
+          </div>
+          
+          <div class="campaign-stats-row">
+            <div class="stat-box-small">
+              <div class="stat-box-value">${campaign.reached}</div>
+              <div class="stat-box-label">Reached</div>
+            </div>
+            <div class="stat-box-small">
+              <div class="stat-box-value">${responseRate}%</div>
+              <div class="stat-box-label">Response</div>
+            </div>
+            <div class="stat-box-small">
+              <div class="stat-box-value">${Utils.formatCurrency(campaign.revenue)}</div>
+              <div class="stat-box-label">Revenue</div>
+            </div>
+          </div>
+          
+          <div class="campaign-actions">
+            <button class="btn btn-sm btn-primary" onclick="Marketing.viewCampaign(${campaign.id})">
+              View Details
+            </button>
+            <button class="btn btn-sm btn-secondary" onclick="Marketing.editCampaign(${campaign.id})">
+              Edit
+            </button>
+            ${campaign.status === 'active' ? `
+              <button class="btn btn-sm btn-danger" onclick="Marketing.stopCampaign(${campaign.id})">
+                Stop
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    });
+    
+    grid.innerHTML = html;
+  },
+
+  // Get campaign icon
+  getCampaignIcon(type) {
+    const icons = {
+      'discount': '🎉',
+      'birthday': '🎂',
+      'loyalty': '⭐',
+      'comeback': '🔙',
+      'announcement': '📢',
+      'festive': '🪔'
+    };
+    return icons[type] || '📢';
+  },
+
+  // Use template
+  useTemplate(templateType) {
+    const templates = {
+      'discount': {
+        title: 'Special Discount Offer',
+        message: '🎉 Special Offer Alert! 🎉\n\nGet {{discount}}% OFF on your next order!\n\nValid till {{date}}\n\nVisit us today! 😊'
+      },
+      'birthday': {
+        title: 'Birthday Special',
+        message: '🎂 Happy Birthday {{name}}! 🎂\n\nCelebrate with us and get a FREE dessert on your special day!\n\nValid for 7 days 🎁'
+      },
+      'loyalty': {
+        title: 'Loyalty Rewards',
+        message: '⭐ Thank You for Being Loyal! ⭐\n\nYou\'ve earned {{points}} points!\n\nRedeem for exciting rewards 🎁'
+      },
+      'comeback': {
+        title: 'We Miss You!',
+        message: '🔙 We Miss You! 🔙\n\nIt\'s been a while since your last visit.\n\nGet {{discount}}% OFF to welcome you back! 😊'
+      },
+      'new-menu': {
+        title: 'New Menu Launch',
+        message: '🍽️ Exciting News! 🍽️\n\nWe\'ve launched new dishes!\n\nCome try our chef\'s special creations 👨‍🍳'
+      },
+      'festive': {
+        title: 'Festive Special',
+        message: '🪔 Festive Greetings! 🪔\n\nCelebrate the festival with special offers!\n\nExclusive menu & discounts available 🎊'
+      }
+    };
+    
+    const template = templates[templateType];
+    
+    Utils.showNotification(`Template "${template.title}" selected! Opening campaign creator...`, 'success');
+    setTimeout(() => {
+      this.openCreateCampaignModal(template);
+    }, 500);
+  },
+
+  // Open create campaign modal
+  openCreateCampaignModal(template = null) {
+    const modalHTML = `
+      <div class="modal-overlay" id="campaign-modal">
+        <div class="modal" style="max-width: 800px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Create Marketing Campaign</h3>
+            <button class="modal-close" onclick="Marketing.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="campaign-form">
+              <div class="modal-body-grid">
+                <div class="form-group">
+                  <label class="form-label">Campaign Title *</label>
+                  <input type="text" id="campaign-title" required value="${template?.title || ''}" placeholder="E.g., Weekend Special">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Campaign Type *</label>
+                  <select id="campaign-type" required>
+                    <option value="">Select Type</option>
+                    <option value="discount">Discount Offer</option>
+                    <option value="birthday">Birthday Special</option>
+                    <option value="loyalty">Loyalty Reward</option>
+                    <option value="comeback">Win-Back</option>
+                    <option value="announcement">Announcement</option>
+                    <option value="festive">Festive Special</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Start Date *</label>
+                  <input type="date" id="campaign-start" required>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">End Date *</label>
+                  <input type="date" id="campaign-end" required>
+                </div>
+                
+                <div class="form-group full-width">
+                  <label class="form-label">Message *</label>
+                  <textarea id="campaign-message" rows="6" required placeholder="Your campaign message...">${template?.message || ''}</textarea>
+                  <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                    Use {{name}} for customer name, {{discount}} for discount value
+                  </p>
+                </div>
+                
+                <div class="form-group full-width">
+                  <h4 style="margin-bottom: var(--spacing-md);">Target Audience</h4>
+                  <div style="display: flex; gap: var(--spacing-md); flex-wrap: wrap;">
+                    <label style="display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="target-all" checked>
+                      All Customers
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="target-vip">
+                      VIP Customers Only
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="target-inactive">
+                      Inactive (30+ days)
+                    </label>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="whatsapp-preview">
+                <h4 style="margin-bottom: var(--spacing-md); text-align: center;">WhatsApp Preview</h4>
+                <div class="whatsapp-bubble">
+                  <div id="message-preview">Your message will appear here...</div>
+                  <div class="whatsapp-time">Just now ✓✓</div>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Marketing.closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="Marketing.createCampaign()">
+              Create & Launch
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+    // Live preview
+    const messageInput = document.getElementById('campaign-message');
+    messageInput.addEventListener('input', () => {
+      const preview = document.getElementById('message-preview');
+      preview.textContent = messageInput.value || 'Your message will appear here...';
+    });
+    
+    // Trigger initial preview
+    if (template) {
+      messageInput.dispatchEvent(new Event('input'));
+    }
+  },
+
+  // Create campaign
+  createCampaign() {
+    const campaignData = {
+      title: document.getElementById('campaign-title').value.trim(),
+      type: document.getElementById('campaign-type').value,
+      start_date: document.getElementById('campaign-start').value,
+      end_date: document.getElementById('campaign-end').value,
+      message: document.getElementById('campaign-message').value.trim()
+    };
+    
+    if (!campaignData.title || !campaignData.type || !campaignData.message) {
+      Utils.showNotification('Please fill all required fields', 'error');
+      return;
+    }
+    
+    Utils.showNotification('Campaign created successfully! 🎉', 'success');
+    this.closeModal();
+    
+    // Reload campaigns
+    setTimeout(() => {
+      this.loadCampaigns();
+    }, 500);
+  },
+
+  // Send bulk WhatsApp
+  async sendBulkWhatsApp() {
+    try {
+     const customers = await window.api.query('SELECT * FROM customers LIMIT 100');
+
+      
+      if (customers.length === 0) {
+        Utils.showNotification('No customers found', 'warning');
+        return;
+      }
+      
+      Utils.showNotification(`Ready to send messages to ${customers.length} customers`, 'info');
+      
+      // Open modal for bulk message
+      this.openCreateCampaignModal();
+      
+    } catch (error) {
+      console.error('Error:', error);
+      Utils.showNotification('Error loading customers', 'error');
+    }
+  },
+
+  // View campaign
+  viewCampaign(campaignId) {
+    Utils.showNotification('Campaign details - coming soon', 'info');
+  },
+
+  // Edit campaign
+  editCampaign(campaignId) {
+    Utils.showNotification('Edit campaign - coming soon', 'info');
+  },
+
+  // Stop campaign
+  stopCampaign(campaignId) {
+    Utils.showConfirm(
+      'Are you sure you want to stop this campaign?',
+      () => {
+        Utils.showNotification('Campaign stopped', 'success');
+        this.loadCampaigns();
+      }
+    );
+  },
+
+  // Close modal
+  closeModal() {
+    const modals = document.querySelectorAll('.modal-overlay');
+    modals.forEach(modal => modal.remove());
+  }
+};
+
+// Initialize marketing page
+Marketing.init();
+</script>
+
+</body>
+</html>

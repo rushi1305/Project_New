@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventory Management</title>
+</head>
+<body>
+
+<style>
+/* Inventory Page Styles */
+.inventory-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+}
+
+.inv-stat-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  transition: all var(--transition-fast);
+}
+
+.inv-stat-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.stat-icon-box {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-icon-box.green {
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+}
+
+.stat-icon-box.red {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.stat-icon-box.orange {
+  background: var(--warning-light);
+  color: #FF6B00;
+}
+
+.stat-icon-box.blue {
+  background: var(--info-light);
+  color: var(--info);
+}
+
+.stat-icon-box svg {
+  width: 28px;
+  height: 28px;
+}
+
+.stat-info h3 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+}
+
+.stat-info p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.inventory-filters {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-tabs {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex: 1;
+}
+
+.filter-tab {
+  padding: 8px 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.filter-tab:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-green);
+}
+
+.filter-tab.active {
+  background: var(--accent-green);
+  color: white;
+  border-color: var(--accent-green);
+}
+
+.inventory-table-wrapper {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.table-header {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-box {
+  position: relative;
+  flex: 1;
+  max-width: 400px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 10px 16px 10px 40px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.search-box svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+}
+
+.table-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+#inventory-table {
+  width: 100%;
+}
+
+#inventory-table thead {
+  background: var(--bg-secondary);
+}
+
+#inventory-table th {
+  padding: var(--spacing-md);
+  text-align: left;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+#inventory-table td {
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.item-name-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.item-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--accent-green-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.item-details h4 {
+  margin: 0 0 4px 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.item-details p {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.stock-in {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.stock-low {
+  background: var(--warning-light);
+  color: #FF6B00;
+}
+
+.stock-out {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.stock-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.unit-badge {
+  padding: 4px 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.action-btn-group {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.stock-history-modal .history-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+}
+
+.history-item.stock-in-entry {
+  border-left: 4px solid var(--success);
+}
+
+.history-item.stock-out-entry {
+  border-left: 4px solid var(--danger);
+}
+
+.history-details {
+  flex: 1;
+}
+
+.history-details h4 {
+  margin: 0 0 4px 0;
+  font-size: var(--font-size-sm);
+}
+
+.history-details p {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.history-quantity {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.history-quantity.positive {
+  color: var(--success);
+}
+
+.history-quantity.negative {
+  color: var(--danger);
+}
+
+.low-stock-alert {
+  background: var(--warning-light);
+  border: 1px solid var(--warning);
+  border-left: 4px solid var(--warning);
+  padding: var(--spacing-md);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.low-stock-alert svg {
+  width: 24px;
+  height: 24px;
+  color: var(--warning);
+  flex-shrink: 0;
+}
+
+.low-stock-alert-content h4 {
+  margin: 0 0 4px 0;
+  color: #856404;
+}
+
+.low-stock-alert-content p {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: #856404;
+}
+
+@media (max-width: 1024px) {
+  .inventory-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .inventory-stats {
+    grid-template-columns: 1fr;
+  }
+  
+  #inventory-table {
+    font-size: var(--font-size-xs);
+  }
+}
+</style>
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Inventory Management</h1>
+      <p class="text-muted">Track stock levels, manage ingredients & supplies</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="Inventory.exportInventory()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export
+      </button>
+      <button class="btn btn-primary" onclick="Inventory.openAddItemModal()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        Add Item
+      </button>
+    </div>
+  </div>
+
+  <!-- Low Stock Alert -->
+  <div id="low-stock-alert" style="display: none;" class="low-stock-alert">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+    </svg>
+    <div class="low-stock-alert-content">
+      <h4>⚠️ Low Stock Alert</h4>
+      <p id="low-stock-message">Some items are running low on stock</p>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="inventory-stats">
+    <div class="inv-stat-card">
+      <div class="stat-icon-box green">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-total-items">0</h3>
+        <p>Total Items</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box blue">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-in-stock">0</h3>
+        <p>In Stock</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box orange">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-low-stock">0</h3>
+        <p>Low Stock</p>
+      </div>
+    </div>
+
+    <div class="inv-stat-card">
+      <div class="stat-icon-box red">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <h3 id="stat-out-of-stock">0</h3>
+        <p>Out of Stock</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="inventory-filters">
+    <div class="filter-tabs">
+      <button class="filter-tab active" data-filter="all" onclick="Inventory.filterItems('all')">
+        All Items
+      </button>
+      <button class="filter-tab" data-filter="in-stock" onclick="Inventory.filterItems('in-stock')">
+        In Stock
+      </button>
+      <button class="filter-tab" data-filter="low-stock" onclick="Inventory.filterItems('low-stock')">
+        Low Stock
+      </button>
+      <button class="filter-tab" data-filter="out-of-stock" onclick="Inventory.filterItems('out-of-stock')">
+        Out of Stock
+      </button>
+    </div>
+    
+    <select id="category-filter" onchange="Inventory.applyFilters()" style="padding: 8px 12px;">
+      <option value="">All Categories</option>
+      <option value="vegetables">Vegetables</option>
+      <option value="meat">Meat & Poultry</option>
+      <option value="seafood">Seafood</option>
+      <option value="dairy">Dairy</option>
+      <option value="spices">Spices</option>
+      <option value="dry-goods">Dry Goods</option>
+      <option value="beverages">Beverages</option>
+      <option value="packaging">Packaging</option>
+    </select>
+  </div>
+
+  <!-- Inventory Table -->
+  <div class="inventory-table-wrapper">
+    <div class="table-header">
+      <div class="search-box">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input type="text" id="inventory-search" placeholder="Search items...">
+      </div>
+      
+      <div class="table-actions">
+        <button class="btn btn-sm btn-secondary" onclick="Inventory.refreshInventory()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <table id="inventory-table">
+      <thead>
+        <tr>
+          <th>Item Name</th>
+          <th>Category</th>
+          <th>Current Stock</th>
+          <th>Min. Level</th>
+          <th>Unit</th>
+          <th>Status</th>
+          <th>Last Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="inventory-tbody">
+        <!-- Items will be loaded here -->
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// INVENTORY PAGE LOGIC
+// ============================================
+const Inventory = {
+  allItems: [],
+  filteredItems: [],
+  currentFilter: 'all',
+  
+  async init() {
+    console.log('📦 Initializing Inventory page...');
+    
+    // Load inventory
+    await this.loadInventory();
+    
+    // Setup event listeners
+    this.setupEventListeners();
+    
+    console.log('✅ Inventory page loaded');
+  },
+
+  // Setup event listeners
+  setupEventListeners() {
+    const searchInput = document.getElementById('inventory-search');
+    let searchTimeout;
+    
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        this.applyFilters();
+      }, 300);
+    });
+  },
+
+  // Load inventory
+  async loadInventory() {
+    try {
+      this.allItems = await window.api.query(
+        'SELECT * FROM inventory_items ORDER BY name'
+      );
+      
+      this.filteredItems = [...this.allItems];
+      this.updateStats();
+      this.renderTable();
+      this.checkLowStock();
+      
+    } catch (error) {
+      console.error('Error loading inventory:', error);
+      Utils.showNotification('Error loading inventory', 'error');
+      
+      // Show empty state
+      this.allItems = [];
+      this.filteredItems = [];
+      this.updateStats();
+      this.renderTable();
+    }
+  },
+
+  // Update statistics
+  updateStats() {
+    const total = this.allItems.length;
+    const inStock = this.allItems.filter(item => 
+      item.current_stock > item.min_stock_level
+    ).length;
+    const lowStock = this.allItems.filter(item => 
+      item.current_stock <= item.min_stock_level && item.current_stock > 0
+    ).length;
+    const outOfStock = this.allItems.filter(item => 
+      item.current_stock <= 0
+    ).length;
+    
+    document.getElementById('stat-total-items').textContent = total;
+    document.getElementById('stat-in-stock').textContent = inStock;
+    document.getElementById('stat-low-stock').textContent = lowStock;
+    document.getElementById('stat-out-of-stock').textContent = outOfStock;
+  },
+
+  // Check low stock
+  checkLowStock() {
+    const lowStockItems = this.allItems.filter(item => 
+      item.current_stock <= item.min_stock_level && item.current_stock > 0
+    );
+    
+    const alertDiv = document.getElementById('low-stock-alert');
+    const messageP = document.getElementById('low-stock-message');
+    
+    if (lowStockItems.length > 0) {
+      alertDiv.style.display = 'flex';
+      messageP.textContent = `${lowStockItems.length} item${lowStockItems.length !== 1 ? 's are' : ' is'} running low on stock. Please reorder soon!`;
+    } else {
+      alertDiv.style.display = 'none';
+    }
+  },
+
+  // Filter items
+  filterItems(filter) {
+    this.currentFilter = filter;
+    
+    // Update active tab
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+      tab.classList.remove('active');
+      if (tab.getAttribute('data-filter') === filter) {
+        tab.classList.add('active');
+      }
+    });
+    
+    this.applyFilters();
+  },
+
+  // Apply all filters
+  applyFilters() {
+    const searchTerm = document.getElementById('inventory-search').value.toLowerCase();
+    const categoryFilter = document.getElementById('category-filter').value;
+    
+    this.filteredItems = this.allItems.filter(item => {
+      // Search filter
+      const matchesSearch = !searchTerm || 
+        item.name.toLowerCase().includes(searchTerm) ||
+        item.category.toLowerCase().includes(searchTerm) ||
+        (item.supplier_name && item.supplier_name.toLowerCase().includes(searchTerm));
+      
+      // Category filter
+      const matchesCategory = !categoryFilter || item.category === categoryFilter;
+      
+      // Stock filter
+      let matchesStock = true;
+      if (this.currentFilter === 'in-stock') {
+        matchesStock = item.current_stock > item.min_stock_level;
+      } else if (this.currentFilter === 'low-stock') {
+        matchesStock = item.current_stock <= item.min_stock_level && item.current_stock > 0;
+      } else if (this.currentFilter === 'out-of-stock') {
+        matchesStock = item.current_stock <= 0;
+      }
+      
+      return matchesSearch && matchesCategory && matchesStock;
+    });
+    
+    this.renderTable();
+  },
+
+  // Get stock status
+  getStockStatus(item) {
+    if (item.current_stock <= 0) {
+      return { class: 'stock-out', text: 'Out of Stock', icon: '❌' };
+    } else if (item.current_stock <= item.min_stock_level) {
+      return { class: 'stock-low', text: 'Low Stock', icon: '⚠️' };
+    } else {
+      return { class: 'stock-in', text: 'In Stock', icon: '✓' };
+    }
+  },
+
+  // Get category emoji
+  getCategoryEmoji(category) {
+    const emojis = {
+      'vegetables': '🥬',
+      'meat': '🥩',
+      'seafood': '🐟',
+      'dairy': '🥛',
+      'spices': '🌶️',
+      'dry-goods': '🌾',
+      'beverages': '🥤',
+      'packaging': '📦'
+    };
+    return emojis[category] || '📦';
+  },
+
+  // Render table
+  renderTable() {
+    const tbody = document.getElementById('inventory-tbody');
+    
+    if (this.filteredItems.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 40px;">
+            <div style="color: var(--text-muted);">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 48px; height: 48px; margin: 0 auto 16px;">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+              </svg>
+              <h3>No Items Found</h3>
+              <p>No inventory items match the current filter</p>
+              ${this.allItems.length === 0 ? `<button class="btn btn-primary" onclick="Inventory.openAddItemModal()" style="margin-top: 16px;">Add First Item</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+    
+    let html = '';
+    
+    this.filteredItems.forEach(item => {
+      const status = this.getStockStatus(item);
+      const emoji = this.getCategoryEmoji(item.category);
+      
+      html += `
+        <tr>
+          <td>
+            <div class="item-name-cell">
+              <div class="item-icon">${emoji}</div>
+              <div class="item-details">
+                <h4>${Utils.escapeHTML(item.name)}</h4>
+                <p>${Utils.escapeHTML(item.supplier_name || 'No supplier')}</p>
+              </div>
+            </div>
+          </td>
+          <td style="text-transform: capitalize;">${Utils.capitalize(item.category.replace('-', ' '))}</td>
+          <td><strong style="font-size: 18px;">${item.current_stock}</strong></td>
+          <td>${item.min_stock_level}</td>
+          <td><span class="unit-badge">${item.unit}</span></td>
+          <td>
+            <span class="stock-badge ${status.class}">
+              ${status.icon} ${status.text}
+            </span>
+          </td>
+          <td>${item.last_updated ? Utils.formatDate(item.last_updated) : '-'}</td>
+          <td>
+            <div class="action-btn-group">
+              <button class="btn btn-sm btn-success" onclick="Inventory.openStockInModal(${item.id})" title="Add Stock">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                </svg>
+              </button>
+              <button class="btn btn-sm btn-danger" onclick="Inventory.openStockOutModal(${item.id})" title="Remove Stock">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
+                </svg>
+              </button>
+              <button class="btn btn-sm btn-secondary" onclick="Inventory.viewHistory(${item.id})" title="View History">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </button>
+              <button class="btn btn-sm btn-secondary" onclick="Inventory.editItem(${item.id})" title="Edit">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+    
+    tbody.innerHTML = html;
+  },
+
+  // Open add item modal
+  openAddItemModal() {
+    const modalHTML = `
+      <div class="modal-overlay" id="inventory-modal">
+        <div class="modal" style="max-width: 600px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Add Inventory Item</h3>
+            <button class="modal-close" onclick="Inventory.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="inventory-form" onsubmit="Inventory.saveItem(event)">
+              <div class="modal-body-grid">
+                <div class="form-group">
+                  <label class="form-label">Item Name *</label>
+                  <input type="text" id="item-name" required placeholder="E.g., Tomatoes">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Category *</label>
+                  <select id="item-category" required>
+                    <option value="">Select Category</option>
+                    <option value="vegetables">Vegetables</option>
+                    <option value="meat">Meat & Poultry</option>
+                    <option value="seafood">Seafood</option>
+                    <option value="dairy">Dairy</option>
+                    <option value="spices">Spices</option>
+                    <option value="dry-goods">Dry Goods</option>
+                    <option value="beverages">Beverages</option>
+                    <option value="packaging">Packaging</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Current Stock *</label>
+                  <input type="number" id="item-stock" required min="0" step="0.01" value="0">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Min. Stock Level *</label>
+                  <input type="number" id="item-min-stock" required min="0" step="0.01" value="10">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Unit *</label>
+                  <select id="item-unit" required>
+                    <option value="kg">Kilogram (kg)</option>
+                    <option value="g">Gram (g)</option>
+                    <option value="l">Liter (L)</option>
+                    <option value="ml">Milliliter (mL)</option>
+                    <option value="pcs">Pieces (pcs)</option>
+                    <option value="pack">Pack</option>
+                    <option value="box">Box</option>
+                  </select>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Supplier Name</label>
+                  <input type="text" id="item-supplier" placeholder="Supplier name">
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Inventory.closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="document.getElementById('inventory-form').requestSubmit()">
+              Save Item
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Save item
+  // Save item
+async saveItem(event) {
+  event.preventDefault();
+  
+  const itemData = {
+    name: document.getElementById('item-name').value.trim(),
+    category: document.getElementById('item-category').value,
+    current_stock: parseFloat(document.getElementById('item-stock').value),
+    min_stock_level: parseFloat(document.getElementById('item-min-stock').value),
+    unit: document.getElementById('item-unit').value,
+    supplier_name: document.getElementById('item-supplier').value.trim() || null
+  };
+  
+  try {
+    await window.api.run(
+      'INSERT INTO inventory_items (name, category, current_stock, min_stock_level, unit, supplier_name) VALUES (?, ?, ?, ?, ?, ?)',
+      [itemData.name, itemData.category, itemData.current_stock, itemData.min_stock_level, itemData.unit, itemData.supplier_name]
+    );
+    
+    Utils.showNotification('Inventory item added successfully!', 'success');
+    this.closeModal();
+    await this.loadInventory();
+    
+  } catch (error) {
+    console.error('Error saving item:', error);
+    Utils.showNotification('Error saving item: ' + error.message, 'error');
+  }
+},
+
+  // Open stock in modal
+  openStockInModal(itemId) {
+    const item = this.allItems.find(i => i.id === itemId);
+    
+    if (!item) return;
+    
+    const modalHTML = `
+      <div class="modal-overlay" id="stock-modal">
+        <div class="modal" style="max-width: 500px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Add Stock - ${Utils.escapeHTML(item.name)}</h3>
+            <button class="modal-close" onclick="Inventory.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="stock-form" onsubmit="Inventory.addStock(event, ${itemId})">
+              <div class="form-group">
+                <label class="form-label">Quantity to Add *</label>
+                <input type="number" id="stock-quantity" required min="0.01" step="0.01" autofocus>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                  Current Stock: ${item.current_stock} ${item.unit}
+                </p>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Notes</label>
+                <textarea id="stock-notes" rows="2" placeholder="Purchase order, supplier info, etc."></textarea>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Inventory.closeModal()">Cancel</button>
+            <button class="btn btn-success" onclick="document.getElementById('stock-form').requestSubmit()">
+              Add Stock
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Add stock
+  async addStock(event, itemId) {
+    event.preventDefault();
+    
+    const quantity = parseFloat(document.getElementById('stock-quantity').value);
+    const notes = document.getElementById('stock-notes').value.trim() || null;
+    
+    try {
+      // Update inventory
+     await window.api.run(
+  `UPDATE inventory_items 
+   SET current_stock = current_stock + ?
+   WHERE id = ?`,
+  [quantity, itemId]
+);
+
+      
+      // Log transaction
+      await window.api.run(
+        `INSERT INTO stock_transactions 
+         (inventory_item_id, transaction_type, quantity, notes, transaction_date)
+         VALUES (?, ?, ?, ?, DATETIME('now'))`,
+        [itemId, 'stock-in', quantity, notes]
+      );
+      
+      Utils.showNotification('Stock added successfully!', 'success');
+      this.closeModal();
+      await this.loadInventory();
+      
+    } catch (error) {
+      console.error('Error adding stock:', error);
+      Utils.showNotification('Error adding stock', 'error');
+    }
+  },
+
+  // Open stock out modal
+  openStockOutModal(itemId) {
+    const item = this.allItems.find(i => i.id === itemId);
+    
+    if (!item) return;
+    
+    const modalHTML = `
+      <div class="modal-overlay" id="stock-modal">
+        <div class="modal" style="max-width: 500px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Remove Stock - ${Utils.escapeHTML(item.name)}</h3>
+            <button class="modal-close" onclick="Inventory.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="stock-form" onsubmit="Inventory.removeStock(event, ${itemId})">
+              <div class="form-group">
+                <label class="form-label">Quantity to Remove *</label>
+                <input type="number" id="stock-quantity" required min="0.01" step="0.01" max="${item.current_stock}" autofocus>
+                <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                  Current Stock: ${item.current_stock} ${item.unit}
+                </p>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Reason</label>
+                <select id="stock-reason">
+                  <option value="used">Used in cooking</option>
+                  <option value="damaged">Damaged/Spoiled</option>
+                  <option value="returned">Returned to supplier</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label class="form-label">Notes</label>
+                <textarea id="stock-notes" rows="2" placeholder="Additional details..."></textarea>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Inventory.closeModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="document.getElementById('stock-form').requestSubmit()">
+              Remove Stock
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Remove stock
+  async removeStock(event, itemId) {
+    event.preventDefault();
+    
+    const quantity = parseFloat(document.getElementById('stock-quantity').value);
+    const reason = document.getElementById('stock-reason').value;
+    const notes = document.getElementById('stock-notes').value.trim() || null;
+    const fullNotes = notes ? `${reason}: ${notes}` : reason;
+    
+    try {
+      // Update inventory
+    
+     await window.api.run(
+  `UPDATE inventory_items 
+   SET current_stock = current_stock - ?
+   WHERE id = ?`,
+  [quantity, itemId]
+);
+
+      
+      // Log transaction
+     await window.api.run(
+  "INSERT INTO stock_transactions (inventory_item_id, transaction_type, quantity, notes, transaction_date) VALUES (?, ?, ?, ?, datetime('now'))",
+  [itemId, 'stock-out', quantity, fullNotes]
+);
+
+      
+      Utils.showNotification('Stock removed successfully!', 'success');
+      this.closeModal();
+      await this.loadInventory();
+      
+    } catch (error) {
+      console.error('Error removing stock:', error);
+      Utils.showNotification('Error removing stock', 'error');
+    }
+  },
+
+  // View stock history
+  async viewHistory(itemId) {
+    try {
+      const item = await window.api.get('SELECT * FROM inventory_items WHERE id = ?', [itemId]);
+     const transactions = await window.api.query(
+  'SELECT * FROM stock_transactions WHERE inventory_item_id = ? ORDER BY transaction_date DESC LIMIT 50',
+  [itemId]
+);
+
+      
+      let historyHTML = '';
+      
+      if (transactions.length === 0) {
+        historyHTML = '<p style="text-align: center; padding: 40px; color: var(--text-muted);">No transaction history</p>';
+      } else {
+        transactions.forEach(txn => {
+          const isStockIn = txn.transaction_type === 'stock-in';
+          const qtyClass = isStockIn ? 'positive' : 'negative';
+          const qtySymbol = isStockIn ? '+' : '-';
+          const entryClass = isStockIn ? 'stock-in-entry' : 'stock-out-entry';
+          
+          historyHTML += `
+            <div class="history-item ${entryClass}">
+              <div class="history-details">
+                <h4>${txn.transaction_type === 'stock-in' ? '📥 Stock In' : '📤 Stock Out'}</h4>
+                <p>${Utils.formatDateTime(txn.transaction_date)}</p>
+                ${txn.notes ? `<p style="margin-top: 4px;">${Utils.escapeHTML(txn.notes)}</p>` : ''}
+              </div>
+              <div class="history-quantity ${qtyClass}">
+                ${qtySymbol}${txn.quantity} ${item.unit}
+              </div>
+            </div>
+          `;
+        });
+      }
+      
+      const modalHTML = `
+        <div class="modal-overlay stock-history-modal" id="history-modal">
+          <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+              <h3 class="modal-title">Stock History - ${Utils.escapeHTML(item.name)}</h3>
+              <button class="modal-close" onclick="Inventory.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div style="background: var(--bg-secondary); padding: 16px; border-radius: 8px; margin-bottom: 16px;">
+                <h4 style="margin: 0 0 8px 0;">Current Stock: <strong style="color: var(--accent-green);">${item.current_stock} ${item.unit}</strong></h4>
+                <p style="margin: 0; font-size: 14px; color: var(--text-muted);">Minimum Level: ${item.min_stock_level} ${item.unit}</p>
+              </div>
+              <div class="history-list">
+                ${historyHTML}
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn-primary" onclick="Inventory.closeModal()">Close</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+      
+    } catch (error) {
+      console.error('Error loading history:', error);
+      Utils.showNotification('Error loading history', 'error');
+    }
+  },
+
+  // Edit item
+  editItem(itemId) {
+    Utils.showNotification('Edit feature - coming soon', 'info');
+  },
+
+  // Refresh inventory
+  async refreshInventory() {
+    await this.loadInventory();
+    Utils.showNotification('Inventory refreshed', 'success');
+  },
+
+  // Export inventory
+  exportInventory() {
+    if (this.allItems.length === 0) {
+      Utils.showNotification('No items to export', 'warning');
+      return;
+    }
+    
+    const exportData = this.allItems.map(item => ({
+      Name: item.name,
+      Category: Utils.capitalize(item.category.replace('-', ' ')),
+      'Current Stock': item.current_stock,
+      'Min Level': item.min_stock_level,
+      Unit: item.unit,
+      Status: this.getStockStatus(item).text,
+      Supplier: item.supplier_name || '-',
+      'Last Updated': item.last_updated || '-'
+    }));
+    
+    Utils.exportToCSV(exportData, 'inventory');
+  },
+
+  // Close modal
+  closeModal() {
+    const modals = document.querySelectorAll('.modal-overlay');
+    modals.forEach(modal => modal.remove());
+  }
+};
+
+// Initialize inventory page
+Inventory.init();
+</script>
+
+</body>
+</html>

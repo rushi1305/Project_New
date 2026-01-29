@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customers</title>
+</head>
+<body>
+
+<style>
+/* Customer Page Styles */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-xl);
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--font-size-xxl);
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: center;
+}
+
+.search-filter-bar {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+}
+
+.search-row {
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: center;
+}
+
+.search-input-wrapper {
+  flex: 1;
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 12px 16px 12px 45px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+.search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.search-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.filter-select {
+  min-width: 180px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  background: var(--bg-primary);
+}
+
+.customers-table-wrapper {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.table-header {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.table-info {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.table-actions {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent-green);
+}
+
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+#customers-table {
+  width: 100%;
+}
+
+.customer-name-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.customer-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-green-light);
+  color: var(--accent-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  flex-shrink: 0;
+}
+
+.customer-details h4 {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.customer-details p {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.loyalty-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.loyalty-gold {
+  background: #FFF3CD;
+  color: #856404;
+}
+
+.loyalty-silver {
+  background: #E2E3E5;
+  color: #383D41;
+}
+
+.loyalty-bronze {
+  background: #F8D7DA;
+  color: #721C24;
+}
+
+.action-buttons {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.btn-icon {
+  padding: 6px 12px;
+  font-size: var(--font-size-xs);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Modal Styles */
+.modal-body-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+
+.modal-body-grid .form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.customer-profile-section {
+  margin-bottom: var(--spacing-lg);
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+}
+
+.profile-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.profile-info h2 {
+  margin: 0 0 8px 0;
+}
+
+.profile-meta {
+  display: flex;
+  gap: var(--spacing-lg);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.profile-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile-meta-item svg {
+  width: 16px;
+  height: 16px;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.stat-box {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  text-align: center;
+}
+
+.stat-box-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent-green);
+  margin-bottom: 4px;
+}
+
+.stat-box-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.visit-history-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.visit-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.visit-item:last-child {
+  border-bottom: none;
+}
+
+.visit-info h4 {
+  margin: 0 0 4px 0;
+  font-size: var(--font-size-sm);
+}
+
+.visit-info p {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.visit-amount {
+  font-weight: 600;
+  color: var(--accent-green);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .modal-body-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .search-row {
+    flex-direction: column;
+  }
+  
+  .stats-row {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+<script src="../utils/helpers.js"></script>
+
+<div class="page-content">
+  
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Customer Management</h1>
+      <p class="text-muted">Manage your restaurant customers and loyalty programs</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-secondary" onclick="Customers.exportCustomers()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Export
+      </button>
+      <button class="btn btn-primary" onclick="Customers.openAddCustomerModal()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        Add Customer
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="search-filter-bar">
+    <div class="search-row">
+      <div class="search-input-wrapper">
+        <div class="search-icon">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+        <input type="text" 
+               class="search-input" 
+               id="customer-search" 
+               placeholder="Search by name, phone, or email...">
+      </div>
+      
+      <select class="filter-select" id="loyalty-filter">
+        <option value="">All Customers</option>
+        <option value="gold">Gold Members</option>
+        <option value="silver">Silver Members</option>
+        <option value="bronze">Bronze Members</option>
+        <option value="new">New Customers</option>
+      </select>
+      
+      <select class="filter-select" id="sort-filter">
+        <option value="name">Sort by Name</option>
+        <option value="visits">Most Visits</option>
+        <option value="spent">Total Spent</option>
+        <option value="recent">Recent First</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Customers Table -->
+  <div class="customers-table-wrapper">
+    <div class="table-header">
+      <div class="table-info">
+        Showing <strong id="customer-count">0</strong> customers
+      </div>
+      <div class="table-actions">
+        <button class="icon-btn" onclick="Customers.refreshTable()" title="Refresh">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    
+    <div id="customers-table"></div>
+  </div>
+
+</div>
+
+<script>
+// ============================================
+// CUSTOMERS PAGE LOGIC
+// ============================================
+
+const Customers = {
+  allCustomers: [],
+  filteredCustomers: [],
+  
+  async init() {
+    console.log('👥 Initializing Customers page...');
+    
+    // Load customers
+    await this.loadCustomers();
+    
+    // Setup event listeners
+    this.setupEventListeners();
+    
+    console.log('✅ Customers page loaded');
+  },
+
+  // Load all customers from database
+ async loadCustomers() {
+  try {
+    this.allCustomers = await window.api.query(
+      `SELECT * FROM customers ORDER BY name ASC`
+    );
+    
+    this.filteredCustomers = [...this.allCustomers];
+    this.renderTable();
+    
+  } catch (error) {
+    console.error('Error loading customers:', error);
+    Utils.showNotification('Error loading customers', 'error');
+  }
+},
+
+  // Render customers table
+  renderTable() {
+    const tableContainer = document.getElementById('customers-table');
+    
+    // Update count
+    document.getElementById('customer-count').textContent = this.filteredCustomers.length;
+    
+    if (this.filteredCustomers.length === 0) {
+      tableContainer.innerHTML = `
+        <div style="text-align: center; padding: 60px 20px;">
+          <svg style="width: 64px; height: 64px; margin-bottom: 16px; color: var(--text-muted);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <h3>No Customers Found</h3>
+          <p class="text-muted">Start by adding your first customer</p>
+          <button class="btn btn-primary" onclick="Customers.openAddCustomerModal()" style="margin-top: 16px;">
+            Add Customer
+          </button>
+        </div>
+      `;
+      return;
+    }
+    
+    // Build table HTML
+    let tableHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Total Visits</th>
+            <th>Total Spent</th>
+            <th>Loyalty Points</th>
+            <th>Last Visit</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+    
+    this.filteredCustomers.forEach(customer => {
+      const initial = customer.name.charAt(0).toUpperCase();
+      const loyaltyClass = this.getLoyaltyClass(customer.loyalty_points);
+      const loyaltyLabel = this.getLoyaltyLabel(customer.loyalty_points);
+      
+      tableHTML += `
+        <tr>
+          <td>
+            <div class="customer-name-cell">
+              <div class="customer-avatar">${initial}</div>
+              <div class="customer-details">
+                <h4>${customer.name}</h4>
+                ${loyaltyLabel ? `<span class="loyalty-badge loyalty-${loyaltyClass}">${loyaltyLabel}</span>` : ''}
+              </div>
+            </div>
+          </td>
+          <td>${customer.phone || '-'}</td>
+          <td>${customer.email || '-'}</td>
+          <td><strong>${customer.total_visits || 0}</strong> visits</td>
+          <td><strong style="color: var(--accent-green);">${Utils.formatCurrency(customer.total_spent || 0)}</strong></td>
+          <td>
+            <span style="color: var(--accent-green); font-weight: 600;">${customer.loyalty_points || 0}</span> pts
+          </td>
+          <td>${customer.last_visit ? Utils.formatDate(customer.last_visit) : 'Never'}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn btn-sm btn-secondary btn-icon" onclick="Customers.viewCustomer(${customer.id})">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                </svg>
+                View
+              </button>
+              <button class="btn btn-sm btn-primary btn-icon" onclick="Customers.editCustomer(${customer.id})">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+                Edit
+              </button>
+              <button class="btn btn-sm btn-danger btn-icon" onclick="Customers.deleteCustomer(${customer.id}, '${customer.name}')">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+    
+    tableHTML += '</tbody></table>';
+    tableContainer.innerHTML = tableHTML;
+  },
+
+  // Get loyalty tier class
+  getLoyaltyClass(points) {
+    if (points >= 1000) return 'gold';
+    if (points >= 500) return 'silver';
+    if (points >= 100) return 'bronze';
+    return '';
+  },
+
+  // Get loyalty tier label
+  getLoyaltyLabel(points) {
+    if (points >= 1000) return '⭐ Gold Member';
+    if (points >= 500) return '🥈 Silver Member';
+    if (points >= 100) return '🥉 Bronze Member';
+    return '';
+  },
+
+  // Setup event listeners
+  setupEventListeners() {
+    // Search
+    const searchInput = document.getElementById('customer-search');
+    let searchTimeout;
+    
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        this.filterCustomers();
+      }, 300);
+    });
+    
+    // Filters
+    document.getElementById('loyalty-filter').addEventListener('change', () => {
+      this.filterCustomers();
+    });
+    
+    document.getElementById('sort-filter').addEventListener('change', () => {
+      this.sortCustomers();
+    });
+  },
+
+  // Filter customers
+  filterCustomers() {
+    const searchTerm = document.getElementById('customer-search').value.toLowerCase();
+    const loyaltyFilter = document.getElementById('loyalty-filter').value;
+    
+    this.filteredCustomers = this.allCustomers.filter(customer => {
+      // Search filter
+      const matchesSearch = !searchTerm || 
+        customer.name.toLowerCase().includes(searchTerm) ||
+        (customer.phone && customer.phone.includes(searchTerm)) ||
+        (customer.email && customer.email.toLowerCase().includes(searchTerm));
+      
+      // Loyalty filter
+      let matchesLoyalty = true;
+      if (loyaltyFilter) {
+        const points = customer.loyalty_points || 0;
+        switch(loyaltyFilter) {
+          case 'gold':
+            matchesLoyalty = points >= 1000;
+            break;
+          case 'silver':
+            matchesLoyalty = points >= 500 && points < 1000;
+            break;
+          case 'bronze':
+            matchesLoyalty = points >= 100 && points < 500;
+            break;
+          case 'new':
+            matchesLoyalty = points < 100;
+            break;
+        }
+      }
+      
+      return matchesSearch && matchesLoyalty;
+    });
+    
+    this.sortCustomers();
+  },
+
+  // Sort customers
+  sortCustomers() {
+    const sortBy = document.getElementById('sort-filter').value;
+    
+    this.filteredCustomers.sort((a, b) => {
+      switch(sortBy) {
+        case 'name':
+          return a.name.localeCompare(b.name);
+        case 'visits':
+          return (b.total_visits || 0) - (a.total_visits || 0);
+        case 'spent':
+          return (b.total_spent || 0) - (a.total_spent || 0);
+        case 'recent':
+          return new Date(b.last_visit || 0) - new Date(a.last_visit || 0);
+        default:
+          return 0;
+      }
+    });
+    
+    this.renderTable();
+  },
+
+  // Open Add Customer Modal
+  openAddCustomerModal() {
+    const modalHTML = `
+      <div class="modal-overlay" id="customer-modal">
+        <div class="modal">
+          <div class="modal-header">
+            <h3 class="modal-title">Add New Customer</h3>
+            <button class="modal-close" onclick="Customers.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="customer-form" onsubmit="Customers.saveCustomer(event)">
+              <div class="modal-body-grid">
+                <div class="form-group">
+                  <label class="form-label">Full Name *</label>
+                  <input type="text" id="customer-name" required placeholder="Enter full name">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Phone Number *</label>
+                  <input type="tel" id="customer-phone" required placeholder="10 digit mobile">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" id="customer-email" placeholder="email@example.com">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Loyalty Points</label>
+                  <input type="number" id="customer-points" value="0" min="0">
+                </div>
+                
+                <div class="form-group full-width">
+                  <label class="form-label">Address</label>
+                  <textarea id="customer-address" rows="3" placeholder="Full address"></textarea>
+                </div>
+                
+                <div class="form-group full-width">
+                  <label class="form-label">Food Preferences / Notes</label>
+                  <textarea id="customer-preferences" rows="2" placeholder="E.g., Allergies, likes spicy food, etc."></textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Customers.closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="document.getElementById('customer-form').requestSubmit()">
+              Save Customer
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+  },
+
+  // Save customer
+ async saveCustomer(event) {
+  event.preventDefault();
+  
+  const customerData = {
+    name: document.getElementById('customer-name').value.trim(),
+    phone: document.getElementById('customer-phone').value.trim(),
+    email: document.getElementById('customer-email').value.trim() || null,
+    address: document.getElementById('customer-address').value.trim() || null,
+    birthday: document.getElementById('customer-birthday').value || null,
+    anniversary: document.getElementById('customer-anniversary').value || null,
+    notes: document.getElementById('customer-notes').value.trim() || null
+  };
+  
+  if (!Utils.validatePhone(customerData.phone)) {
+    Utils.showNotification('Please enter a valid 10-digit phone number', 'error');
+    return;
+  }
+  
+  try {
+    await window.api.run(
+      `INSERT INTO customers (name, phone, email, address, birthday, anniversary, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [customerData.name, customerData.phone, customerData.email,
+       customerData.address, customerData.birthday, customerData.anniversary,
+       customerData.notes]
+    );
+    
+    Utils.showNotification('Customer added successfully!', 'success');
+    this.closeModal();
+    
+    // ✅ FIX: Reload customers immediately
+    await this.loadCustomers();
+    
+  } catch (error) {
+    console.error('Error saving customer:', error);
+    Utils.showNotification('Error saving customer', 'error');
+  }
+},
+  // View customer details
+  async viewCustomer(customerId) {
+  try {
+    const customer = await window.api.get(
+      'SELECT * FROM customers WHERE id = ?',
+      [customerId]
+    );
+    
+    if (!customer) {
+      Utils.showNotification('Customer not found', 'error');
+      return;
+    }
+    
+    // Get customer's order history
+    const orders = await window.api.query(
+      `SELECT * FROM orders 
+       WHERE customer_id = ? 
+       ORDER BY order_date DESC 
+       LIMIT 10`,
+      [customerId]
+    );
+    
+    const initial = customer.name.charAt(0).toUpperCase();
+    const loyaltyLabel = this.getLoyaltyLabel(customer.loyalty_points || 0);
+    
+    let ordersHTML = '';
+    if (orders.length === 0) {
+      ordersHTML = '<p class="text-muted text-center">No order history yet</p>';
+    } else {
+      orders.forEach(order => {
+        ordersHTML += `
+          <div class="visit-item">
+            <div class="visit-info">
+              <h4>${order.order_number}</h4>
+              <p>${Utils.formatDateTime(order.order_date)} • ${order.order_type}</p>
+            </div>
+            <div class="visit-amount">${Utils.formatCurrency(order.total_amount)}</div>
+          </div>
+        `;
+      });
+    }
+    
+    const modalHTML = `
+      <div class="modal-overlay" id="customer-view-modal">
+        <div class="modal" style="max-width: 800px;">
+          <div class="modal-header">
+            <h3 class="modal-title">Customer Profile</h3>
+            <button class="modal-close" onclick="Customers.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="profile-header">
+              <div class="profile-avatar">${initial}</div>
+              <div class="profile-info">
+                <h2>${customer.name}</h2>
+                ${loyaltyLabel ? `<span class="loyalty-badge loyalty-${this.getLoyaltyClass(customer.loyalty_points)}">${loyaltyLabel}</span>` : ''}
+                <div class="profile-meta">
+                  <div class="profile-meta-item">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                    </svg>
+                    ${customer.phone}
+                  </div>
+                  ${customer.email ? `
+                  <div class="profile-meta-item">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    ${customer.email}
+                  </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+            
+            <div class="stats-row">
+              <div class="stat-box">
+                <div class="stat-box-value">${customer.total_visits || 0}</div>
+                <div class="stat-box-label">Total Visits</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-value">${Utils.formatCurrency(customer.total_spent || 0)}</div>
+                <div class="stat-box-label">Total Spent</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-value">${customer.loyalty_points || 0}</div>
+                <div class="stat-box-label">Loyalty Points</div>
+              </div>
+            </div>
+            
+            ${customer.address ? `
+            <div class="customer-profile-section">
+              <h4>Address</h4>
+              <p>${customer.address}</p>
+            </div>
+            ` : ''}
+            
+            ${customer.preferences ? `
+            <div class="customer-profile-section">
+              <h4>Preferences</h4>
+              <p>${customer.preferences}</p>
+            </div>
+            ` : ''}
+            
+            <div class="customer-profile-section">
+              <h4>Order History</h4>
+              <div class="visit-history-list">
+                ${ordersHTML}
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Customers.closeModal()">Close</button>
+            <button class="btn btn-primary" onclick="Customers.closeModal(); Customers.editCustomer(${customerId})">
+              Edit Customer
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+  } catch (error) {
+    console.error('Error viewing customer:', error);
+    Utils.showNotification('Error loading customer details', 'error');
+  }
+},
+  // Edit customer
+  async editCustomer(customerId) {
+  try {
+    const customer = await window.api.get(
+      'SELECT * FROM customers WHERE id = ?',
+      [customerId]
+    );
+    
+    if (!customer) {
+      Utils.showNotification('Customer not found', 'error');
+      return;
+    }
+    
+    const modalHTML = `
+      <div class="modal-overlay" id="customer-modal">
+        <div class="modal">
+          <div class="modal-header">
+            <h3 class="modal-title">Edit Customer</h3>
+            <button class="modal-close" onclick="Customers.closeModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+            <form id="customer-form" onsubmit="Customers.updateCustomer(event, ${customerId})">
+              <div class="modal-body-grid">
+                <div class="form-group">
+                  <label class="form-label">Full Name *</label>
+                  <input type="text" id="customer-name" required value="${customer.name}">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Phone Number *</label>
+                  <input type="tel" id="customer-phone" required value="${customer.phone}">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" id="customer-email" value="${customer.email || ''}">
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label">Loyalty Points</label>
+                  <input type="number" id="customer-points" value="${customer.loyalty_points || 0}" min="0">
+                </div>
+                
+                <div class="form-group full-width">
+                  <label class="form-label">Address</label>
+                  <textarea id="customer-address" rows="3">${customer.address || ''}</textarea>
+                </div>
+                
+                <div class="form-group full-width">
+                  <label class="form-label">Food Preferences / Notes</label>
+                  <textarea id="customer-preferences" rows="2">${customer.preferences || ''}</textarea>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="Customers.closeModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="document.getElementById('customer-form').requestSubmit()">
+              Update Customer
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+    
+  } catch (error) {
+    console.error('Error loading customer:', error);
+    Utils.showNotification('Error loading customer', 'error');
+  }
+},
+  // Update customer
+  async updateCustomer(event, customerId) {
+  event.preventDefault();
+  
+  const customerData = {
+    name: document.getElementById('customer-name').value.trim(),
+    phone: document.getElementById('customer-phone').value.trim(),
+    email: document.getElementById('customer-email').value.trim() || null,
+    address: document.getElementById('customer-address').value.trim() || null,
+    loyalty_points: parseInt(document.getElementById('customer-points').value) || 0,
+    preferences: document.getElementById('customer-preferences').value.trim() || null
+  };
+  
+  // Validate
+  const phoneRegex = /^[6-9]\d{9}$/;
+  if (!phoneRegex.test(customerData.phone)) {
+    Utils.showNotification('Please enter a valid 10-digit phone number', 'error');
+    return;
+  }
+  
+  if (customerData.email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(customerData.email)) {
+      Utils.showNotification('Please enter a valid email address', 'error');
+      return;
+    }
+  }
+  
+  try {
+    await window.api.run(
+      `UPDATE customers 
+       SET name = ?, phone = ?, email = ?, address = ?, loyalty_points = ?, preferences = ? 
+       WHERE id = ?`,
+      [customerData.name, customerData.phone, customerData.email, 
+       customerData.address, customerData.loyalty_points, customerData.preferences, customerId]
+    );
+    
+    Utils.showNotification('Customer updated successfully!', 'success');
+    this.closeModal();
+    await this.loadCustomers();
+    
+  } catch (error) {
+    console.error('Error updating customer:', error);
+    Utils.showNotification('Error updating customer', 'error');
+  }
+},
+  // Delete customer
+ deleteCustomer(customerId, customerName) {
+  Utils.showConfirm(
+    `Are you sure you want to delete "${customerName}"? This action cannot be undone.`,
+    async () => {
+      try {
+        await window.api.run('DELETE FROM customers WHERE id = ?', [customerId]);
+        Utils.showNotification('Customer deleted successfully', 'success');
+        await this.loadCustomers();
+      } catch (error) {
+        console.error('Error deleting customer:', error);
+        Utils.showNotification('Error deleting customer', 'error');
+      }
+    }
+  );
+},
+  // Export customers to CSV
+  exportCustomers() {
+    if (this.filteredCustomers.length === 0) {
+      Utils.showNotification('No customers to export', 'warning');
+      return;
+    }
+    
+    const exportData = this.filteredCustomers.map(c => ({
+      Name: c.name,
+      Phone: c.phone,
+      Email: c.email || '-',
+      Address: c.address || '-',
+      'Total Visits': c.total_visits || 0,
+      'Total Spent': c.total_spent || 0,
+      'Loyalty Points': c.loyalty_points || 0,
+      'Last Visit': c.last_visit || '-'
+    }));
+    
+    Utils.exportToCSV(exportData, 'customers');
+  },
+
+  // Refresh table
+  async refreshTable() {
+    await this.loadCustomers();
+    Utils.showNotification('Customers refreshed', 'success');
+  },
+
+  // Close modal
+  closeModal() {
+    const modals = document.querySelectorAll('.modal-overlay');
+    modals.forEach(modal => modal.remove());
+  }
+};
+
+// Initialize customers page
+Customers.init();
+</script>
+
+</body>
+</html>
