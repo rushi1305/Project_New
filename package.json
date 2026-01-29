@@ -1,0 +1,42 @@
+{
+  "name": "restaurant-crm",
+  "version": "1.0.0",
+  "description": "Professional Restaurant CRM Desktop Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --dir"
+  },
+  "keywords": ["restaurant", "crm", "pos", "electron"],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.1.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.1",
+    "flatpickr": "^4.6.13",
+    "jspdf": "^2.5.1",
+    "qrcode": "^1.5.3",
+    "sql.js": "^1.10.3",
+    "tabulator-tables": "^6.2.1"
+  },
+  "build": {
+    "appId": "com.restaurant.crm",
+    "productName": "Restaurant CRM",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "dir"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "database/**/*",
+      "node_modules/**/*"
+    ]
+  }
+}
